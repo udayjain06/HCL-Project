@@ -1,0 +1,20 @@
+topper_scope,class_code,subject_code,subject_name,student_id,roll_no,full_name,score_value,percentage_score,overall_attendance_pct,grade,topper_rank
+CLASS_TOPPER,CSE-S3-A,ALL,Overall (5 Subjects),STU001,CSE3A01,Aarav Sharma,465.0,93.0,88.85,O,1
+CLASS_TOPPER,CSE-S3-A,ALL,Overall (5 Subjects),STU002,CSE3A02,Diya Patel,465.0,93.0,90.0,O,1
+CLASS_TOPPER,CSE-S3-B,ALL,Overall (5 Subjects),STU051,CSE3B01,Aditya Rao,470.0,94.0,82.31,O,1
+CLASS_TOPPER,CSE-S3-C,ALL,Overall (5 Subjects),STU101,CSE3C01,Gaurav Sharma,468.0,93.6,86.15,O,1
+SUBJECT_TOPPER,CSE-S3-A,CS301,Database Management Systems,STU001,CSE3A01,Aarav Sharma,94.0,94.0,88.85,O,1
+SUBJECT_TOPPER,CSE-S3-A,CS302,Data Structures & Algorithms,STU002,CSE3A02,Diya Patel,95.0,95.0,90.0,O,1
+SUBJECT_TOPPER,CSE-S3-A,CS303,Operating Systems,STU001,CSE3A01,Aarav Sharma,95.0,95.0,88.85,O,1
+SUBJECT_TOPPER,CSE-S3-A,CS304,Python Programming,STU002,CSE3A02,Diya Patel,94.0,94.0,90.0,O,1
+SUBJECT_TOPPER,CSE-S3-A,CS305,Discrete Mathematics,STU001,CSE3A01,Aarav Sharma,93.0,93.0,88.85,O,1
+SUBJECT_TOPPER,CSE-S3-B,CS301,Database Management Systems,STU051,CSE3B01,Aditya Rao,95.0,95.0,82.31,O,1
+SUBJECT_TOPPER,CSE-S3-B,CS302,Data Structures & Algorithms,STU051,CSE3B01,Aditya Rao,94.0,94.0,82.31,O,1
+SUBJECT_TOPPER,CSE-S3-B,CS303,Operating Systems,STU051,CSE3B01,Aditya Rao,93.0,93.0,82.31,O,1
+SUBJECT_TOPPER,CSE-S3-B,CS304,Python Programming,STU051,CSE3B01,Aditya Rao,96.0,96.0,82.31,O,1
+SUBJECT_TOPPER,CSE-S3-B,CS305,Discrete Mathematics,STU051,CSE3B01,Aditya Rao,92.0,92.0,82.31,O,1
+SUBJECT_TOPPER,CSE-S3-C,CS301,Database Management Systems,STU101,CSE3C01,Gaurav Sharma,94.0,94.0,86.15,O,1
+SUBJECT_TOPPER,CSE-S3-C,CS302,Data Structures & Algorithms,STU101,CSE3C01,Gaurav Sharma,93.0,93.0,86.15,O,1
+SUBJECT_TOPPER,CSE-S3-C,CS303,Operating Systems,STU101,CSE3C01,Gaurav Sharma,95.0,95.0,86.15,O,1
+SUBJECT_TOPPER,CSE-S3-C,CS304,Python Programming,STU101,CSE3C01,Gaurav Sharma,92.0,92.0,86.15,O,1
+SUBJECT_TOPPER,CSE-S3-C,CS305,Discrete Mathematics,STU101,CSE3C01,Gaurav Sharma,94.0,94.0,86.15,O,1

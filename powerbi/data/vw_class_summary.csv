@@ -1,0 +1,4 @@
+class_code,department,semester,section,academic_year,total_students,passed_students,scored_fail_students,absent_students,detained_students,invalid_mark_students,pass_rate_pct,avg_class_marks,avg_attendance_pct,low_attendance_count
+CSE-S3-A,Computer Science,3,A,2025-2026,50,35,5,3,5,2,70.0,60.97,85.81,5
+CSE-S3-B,Computer Science,3,B,2025-2026,50,31,9,3,5,2,62.0,60.02,86.28,5
+CSE-S3-C,Computer Science,3,C,2025-2026,50,29,11,4,4,2,58.0,59.8,86.14,4
