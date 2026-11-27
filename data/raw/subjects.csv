@@ -1,0 +1,6 @@
+subject_code,subject_name,department,credits,internal_max,external_max,max_marks,pass_marks
+CS301,Database Management Systems,Computer Science,4,30,70,100,40
+CS302,Data Structures & Algorithms,Computer Science,4,30,70,100,40
+CS303,Operating Systems,Computer Science,4,30,70,100,40
+CS304,Python Programming,Computer Science,3,30,70,100,40
+CS305,Discrete Mathematics,Computer Science,3,30,70,100,40

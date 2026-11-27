@@ -1,0 +1,21 @@
+student_id,full_name,class_code,cs301_mark,cs302_mark,cs303_mark,cs304_mark,cs305_mark,cs301_grade,cs302_grade,cs303_grade,cs304_grade,cs305_grade,valid_subjects_count,total_valid_marks,avg_valid_marks,classes_attended,classes_held,attendance_pct,low_attendance_flag,expected_class_rank,expected_overall_grade,expected_pass_status,edge_case_tested
+STU001,Aarav Sharma,CSE-S3-A,94,92,95,91,93,O,O,O,O,O,5,465,93.00,231,260,88.85,N,1,O,PASS,Rank 1 Topper Tie (CSE-S3-A)
+STU002,Diya Patel,CSE-S3-A,93,95,91,94,92,O,O,O,O,O,5,465,93.00,234,260,90.00,N,1,O,PASS,Rank 1 Topper Tie (CSE-S3-A)
+STU003,Vivaan Iyer,CSE-S3-A,90,91,92,89,90,O,O,O,A+,O,5,452,90.40,222,260,85.38,N,2,O,PASS,DENSE_RANK after Rank 1 tie (gets Rank 2)
+STU004,Ananya Reddy,CSE-S3-A,74,76,72,78,75,A,A,A,A,A,5,375,75.00,227,260,87.31,N,3,A,PASS,Standard Grade A
+STU005,Arjun Nair,CSE-S3-A,64,62,66,65,63,B,B,B,B,B,5,320,64.00,246,260,94.62,N,,B,PASS,Standard Grade B
+STU006,Kavya Verma,CSE-S3-A,54,52,56,55,53,C,C,C,C,C,5,270,54.00,232,260,89.23,N,,C,PASS,Standard Grade C
+STU007,Ishaan Gupta,CSE-S3-A,40,44,42,46,43,D,D,D,D,D,5,215,43.00,236,260,90.77,N,,D,PASS,Grade D & exact pass boundary (40 in CS301)
+STU008,Neha Joshi,CSE-S3-A,39,36,42,38,35,F,F,D,F,F,5,190,38.00,233,260,89.62,N,,F,FAIL,Scored Fail (39 boundary fail & <40% avg)
+STU011,Pranav Mehta,CSE-S3-A,72,74,70,73,71,A,A,A,A,A,5,360,72.00,195,260,75.00,N,4,A,PASS,Exact 75.00% borderline attendance (Eligible)
+STU012,Saanvi Kulkarni,CSE-S3-A,86,84,88,85,82,F,F,F,F,F,5,425,85.00,194,259,74.90,Y,,F,DETAINED,Borderline 74.90% attendance shortage (Detained)
+STU013,Karan Malhotra,CSE-S3-A,70,68,72,66,69,F,F,F,F,F,5,345,69.00,160,260,61.54,Y,,F,DETAINED,Low attendance 61.54% (Detained)
+STU014,Riya Deshmukh,CSE-S3-A,76,80,NULL (AB),74,78,A,A+,F,A,A,4,308,77.00,228,260,87.69,N,,F,ABSENT,Absent "AB" in CS303 external (NULL mark excluded from avg)
+STU051,Aditya Rao,CSE-S3-B,95,94,93,96,92,O,O,O,O,O,5,470,94.00,214,260,82.31,N,1,O,PASS,Solo Topper in CSE-S3-B (Rank 1)
+STU052,Sneha Kapoor,CSE-S3-B,86,85,88,84,87,A+,A+,A+,A+,A+,5,430,86.00,232,260,89.23,N,2,A+,PASS,Rank 2 Tie (CSE-S3-B)
+STU053,Siddharth Bhat,CSE-S3-B,88,84,86,87,85,A+,A+,A+,A+,A+,5,430,86.00,225,260,86.54,N,2,A+,PASS,Rank 2 Tie (CSE-S3-B)
+STU054,Tanvi Agarwal,CSE-S3-B,84,85,83,86,82,A+,A+,A+,A+,A+,5,420,84.00,232,260,89.23,N,3,A+,PASS,DENSE_RANK after Rank 2 tie (gets Rank 3)
+STU065,Nikhil Tiwari,CSE-S3-B,68,NULL (Absent),72,64,66,B,F,A,B,B,4,270,67.50,236,260,90.77,N,,F,ABSENT,Absent "Absent" in CS302 (NULL mark excluded from avg)
+STU105,Rohan Sharma,CSE-S3-C,82,84,80,NULL (Blank),86,A+,A+,A+,F,A+,4,332,83.00,232,260,89.23,N,,F,ABSENT,Absent "" in CS304 + mixed-case/trailing space name ("rOHan shARMA  ")
+STU106,Pooja Saxena,CSE-S3-C,NULL (Above Max),74,76,72,78,F,A,A,A,A,4,300,75.00,234,260,90.00,N,,F,INVALID_MARK,Above max external (78>70) in CS301 + duplicate CS302 row
+STU107,Harsh Pandey,CSE-S3-C,66,68,64,NULL (Negative),70,B,B,B,F,A,4,268,67.00,235,260,90.38,N,,F,INVALID_MARK,Negative internal (-4<0) in CS304 + trailing space ("CS304 ")
