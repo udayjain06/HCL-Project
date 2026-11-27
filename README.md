@@ -1,26 +1,167 @@
 # Student Performance and Attendance Dashboard
 
-- **Author:** Uday Jain (GitHub: `udayjain06`)
-- **Domain:** HR and Education
-- **Tech Stack:**
-  - **Python (`pandas`)**: Data cleaning and merging of student marks and attendance
-  - **Oracle SQL + PL/SQL**: Database schema and grade calculation procedure
-  - **Power BI**: Class results and attendance dashboard
+- **Author:** Uday Jain (GitHub: [`udayjain06`](https://github.com/udayjain06))
+- **Domain:** HR & Education
+- **Repository:** `https://github.com/udayjain06/HCL-Project06`
 
-## Repository Structure
+---
+
+## 1. Problem Statement
+
+Colleges often track student examination marks and classroom attendance in disconnected spreadsheets. This leads to:
+- **Inconsistent Absenteeism Handling:** Missing exam entries (`""`, `"AB"`, `"Absent"`) are mistakenly treated as `0`, dragging down class and subject averages.
+- **Dirty Master Data:** Duplicate rows, trailing spaces, mixed-case names, and impossible scores (negative or above maximum marks) distort results.
+- **Manual Grading & Ranking Errors:** Enforcing minimum attendance eligibility (`< 75%` detention) and resolving score ties consistently (`DENSE_RANK`) across sections is slow and error-prone in manual spreadsheets.
+- **Limited Actionable Visibility:** Teachers, Heads of Department (HODs), and Academic Admins lack a single analytical view combining grades, attendance compliance, and toppers.
+
+Full details: [`docs/problem_statement.md`](docs/problem_statement.md), [`docs/kpi_definitions.md`](docs/kpi_definitions.md), and [`docs/grading_rules.md`](docs/grading_rules.md).
+
+---
+
+## 2. Tech Stack
+
+| Layer | Technology | Purpose |
+| :--- | :--- | :--- |
+| **Data Generation & ETL** | Python `3.13`, `pandas`, `numpy`, Jupyter (`clean_merge.ipynb`) | Reproducible synthetic data (`seed = 42`), standardization, deduplication, `NULL` absent handling, DQ audit logging, Power BI CSV export, and cohort insights |
+| **Database & Business Logic** | Oracle SQL + PL/SQL | Star schema DDL (`DIM_*`, `FACT_*`), portable `INSERT` loader, `CALCULATE_GRADES` procedure, analytical queries, BI views, and SQL hand-check validation |
+| **BI & Visualization** | Power BI Desktop + DAX | 3-page interactive dashboard (**Overview**, **Performance**, **Attendance**) with tie-aware `RANKX(..., DENSE)` and `CONCATENATEX` measures |
+
+---
+
+## 3. Repository Structure
 
 ```text
 HCL-Project06/
 ├── data/
-│   ├── clean/      # Cleaned and merged datasets
-│   └── raw/        # Raw source datasets
-├── demo/           # Demo materials / walkthrough assets
-├── docs/           # Project documentation and design notes
-├── powerbi/        # Power BI dashboard files
-├── python/         # Python (pandas) ETL and processing scripts
-├── reports/        # Generated reports and summaries
-├── sql/            # Oracle SQL and PL/SQL scripts
-└── README.md       # Project overview
+│   ├── clean/                              # Cleaned & merged CSVs (students, subjects, marks, attendance, merged)
+│   └── raw/                                # Reproducible raw CSVs (seed=42) + 20-student handcheck_20.csv
+├── demo/
+│   └── demo_script.md                      # 3–4 minute timestamped presentation script
+├── docs/
+│   ├── img/                                # Power BI screenshot placeholders
+│   ├── edge_cases.md                       # Catalog of injected edge cases and student IDs
+│   ├── grading_rules.md                    # Marks-to-grade scale, pass mark (40%), absent & detention rules
+│   ├── handcheck_working.md                # Step-by-step manual calculations for 20 students
+│   ├── kpi_definitions.md                  # KPI formulas, grains, source columns, tie & NULL rules
+│   ├── problem_statement.md                # Problem, objectives, scope, user personas, assumptions
+│   ├── schema.md                           # Star schema Mermaid ER diagram + Oracle datatypes
+│   └── schema.png                          # Exported star schema diagram
+├── powerbi/
+│   ├── data/                               # View-equivalent CSVs ready for Power BI import
+│   ├── connection_notes.md                 # CSV and Oracle (ODAC/ODBC) connection steps
+│   ├── dashboard_build_guide.md            # ~45-minute click-by-click 3-page Power BI build guide
+│   ├── dax_measures.md                     # DAX formulas (Pass Rate %, Avg Marks, Topper Name, Rank, etc.)
+│   └── export_for_powerbi.py               # Exports /powerbi/data/*.csv from cleaned data
+├── python/
+│   ├── clean_merge.ipynb                   # Executed step-by-step cleaning & merging notebook
+│   ├── clean_merge.py                      # Data cleaning, merging, and /reports/dq_log.csv generator
+│   ├── generate_data.py                    # Reproducible raw data generator (RANDOM_SEED = 42)
+│   ├── insights.py                         # Computes all DQ and academic insight metrics
+│   └── validate_grades.py                  # Python mirror of CALCULATE_GRADES + 20/20 handcheck verifier
+├── reports/
+│   ├── data_quality_report.md              # DQ issues found, counts, treatments, residual risks
+│   ├── dq_log.csv                          # Row-level audit log of 9 issue types (42 instances)
+│   └── insights_summary.md                 # 8 verified cohort insights with exact script commands
+├── sql/
+│   ├── 01_ddl.sql                          # Star schema DDL, constraints, and indexes (NOT EXECUTED locally)
+│   ├── 02_load.sql                         # Portable Oracle INSERT script (NOT EXECUTED locally)
+│   ├── 03_grade_procedure.sql              # PL/SQL CALCULATE_GRADES procedure (NOT EXECUTED locally)
+│   ├── 04_queries.sql                      # 5 KPI analytical queries (NOT EXECUTED locally)
+│   ├── 05_views.sql                        # 4 Power BI views (NOT EXECUTED locally)
+│   └── 06_validation.sql                   # SQL MATCH/MISMATCH check vs HANDCHECK_20_REF (NOT EXECUTED locally)
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
-> Project initialized. Implementation will proceed phase by phase.
+---
+
+## 4. How to Run (Python -> Oracle -> Power BI)
+
+### Step 1: Python Pipeline (Executed & Verified Locally)
+```powershell
+pip install -r requirements.txt
+
+# 1. Generate reproducible raw data (seed=42) into /data/raw
+python python/generate_data.py
+
+# 2. Clean, merge, and generate /reports/dq_log.csv + /data/clean/*.csv
+python python/clean_merge.py
+
+# 3. Run Python grade/rank calculation and validate 20/20 against handcheck_20.csv
+python python/validate_grades.py
+
+# 4. Export Power BI view-equivalent CSVs into /powerbi/data
+python powerbi/export_for_powerbi.py
+
+# 5. Reproduce all numbers in /reports/data_quality_report.md and /reports/insights_summary.md
+python python/insights.py
+```
+
+### Step 2: Oracle SQL + PL/SQL *(NOT EXECUTED locally — run in Oracle XE / 19c+ / Live SQL)*
+Execute the scripts in strict numbered order using SQL*Plus, SQLcl, or Oracle SQL Developer:
+1. `@sql/01_ddl.sql` — Creates dimension, fact, `GRADES`, `STUDENT_RESULTS`, and `HANDCHECK_20_REF` tables.
+2. `@sql/02_load.sql` — Loads cleaned datasets and handcheck reference rows (`SET DEFINE OFF;` enabled).
+3. `@sql/03_grade_procedure.sql` — Compiles `CALCULATE_GRADES`, then run:
+   ```sql
+   SET SERVEROUTPUT ON;
+   EXEC CALCULATE_GRADES(p_min_attendance_pct => 75.0, p_pass_marks => 40.0, p_batch_commit_size => 100);
+   ```
+4. `@sql/04_queries.sql` — Runs class pass rate, `DENSE_RANK` toppers, low-attendance, subject averages, and absent list.
+5. `@sql/05_views.sql` — Creates `VW_STUDENT_RESULT`, `VW_CLASS_SUMMARY`, `VW_LOW_ATTENDANCE`, and `VW_TOPPERS`.
+6. `@sql/06_validation.sql` — Compares `CALCULATE_GRADES` output against `HANDCHECK_20_REF` (`MATCH` / `MISMATCH`).
+
+### Step 3: Power BI Dashboard *(Manual `.pbix` Build — NOT EXECUTED locally)*
+1. Follow [`powerbi/connection_notes.md`](powerbi/connection_notes.md) to connect Power BI Desktop to `/powerbi/data/*.csv` (or the Oracle views).
+2. Add DAX measures from [`powerbi/dax_measures.md`](powerbi/dax_measures.md).
+3. Build the 3 dashboard pages in ~45 minutes using [`powerbi/dashboard_build_guide.md`](powerbi/dashboard_build_guide.md) and save screenshots into [`docs/img/`](docs/img/).
+
+---
+
+## 5. KPI Summary (Observed Cohort Figures)
+
+Computed directly via `python python/insights.py`:
+
+| Metric | Observed Value | Rule / Notes |
+| :--- | :--- | :--- |
+| **Overall Pass Rate (%)** | **`63.33%`** (`95 / 150`) | `students with overall_grade != 'F' / total students`; `CSE-S3-A` `70.00%`, `CSE-S3-B` `62.00%`, `CSE-S3-C` `58.00%` |
+| **Cohort Avg Marks** | **`60.20`** (`n = 732` valid scores) | Absent (`12`) and invalid out-of-range (`6`) kept as `NULL` and excluded (never `0`) |
+| **Weakest Subject** | **`CS304` (Python Programming)** | Lowest avg (`58.25`) and lowest pass rate (`80.67%`) |
+| **Overall Attendance %** | **`86.08%`** (`33,568 / 38,998`) | `SUM(classes_attended) / SUM(classes_held)` |
+| **Low-Attendance Flag (`< 75%`)** | **`14 / 150` (`9.33%`)** | Includes borderline `74.90%` (`STU012`, `STU062` detained) vs `75.00%` (`STU011`, `STU061` eligible); `10/14` (`71.43%`) passed academically |
+| **Class Toppers (`DENSE_RANK = 1`)** | `CSE-S3-A`: `STU001` & `STU002` (`465`, tie)<br>`CSE-S3-B`: `STU051` (`470`)<br>`CSE-S3-C`: `STU101` (`468`) | Tied toppers share Rank `1`; next distinct score receives Rank `2` with no gap |
+| **Absent Count** | **`12`** records (`10` students, `1.60%`) | Blank `""`, `"AB"`, `"ab"`, `"Absent"`, `" absent "` unified to `NULL` |
+
+---
+
+## 6. Architecture & Screenshot Placeholders (`/docs/img`)
+
+### Star Schema Diagram
+![Star Schema ER Diagram](docs/schema.png)
+
+### Power BI Dashboard Screenshots (Placeholders in `/docs/img`)
+Once you complete the `.pbix` build via `powerbi/dashboard_build_guide.md`, save screenshots at these exact paths inside [`docs/img/`](docs/img/):
+
+| Page | Placeholder Path | Planned Visuals |
+| :--- | :--- | :--- |
+| **Page 1: Overview** | `docs/img/page1_overview.png` | 6 KPI cards, Pass Rate gauge (`80%` target), Class comparison column chart, Class summary table |
+| **Page 2: Performance** | `docs/img/page2_performance.png` | Subject averages bar (`40` pass line), Grade distribution (`O–F`), Toppers table, `Class > Section > Student` drill-down |
+| **Page 3: Attendance** | `docs/img/page3_attendance.png` | Low-attendance list (`< 75%`), Attendance vs Marks scatter plot (`75%` & `40` quadrant lines) |
+
+*(Placeholder note stored in [`docs/img/README.md`](docs/img/README.md).)*
+
+---
+
+## 7. Validation Results (`20/20` Hand-Check)
+
+Running `python python/validate_grades.py` against [`data/raw/handcheck_20.csv`](data/raw/handcheck_20.csv) produced **`20/20 MATCH`**:
+- Matched across `overall_grade`, `overall_pass_status`, `valid_subjects_count`, `total_valid_marks`, `avg_valid_marks`, `attendance_pct`, `low_attendance_flag`, all 5 subject grades (`CS301`–`CS305`), and `class_rank` (`1, 1, 2, 3, 4` in `CSE-S3-A`; `1, 2, 2, 3` in `CSE-S3-B`; `NULL` for all 8 non-`PASS` students; positive cohort ranks `10, 22, 29` for `STU005`, `STU006`, `STU007` whose ranks were left blank in Phase 2 `handcheck_20.csv`).
+
+---
+
+## 8. Limitations
+
+- **Synthetic Data (`seed = 42`):** Marks and attendance for non-curated students were generated independently (`r = 0.0433` Pearson correlation), unlike real cohorts where attendance often correlates more strongly with marks.
+- **Oracle SQL Scripts (`NOT EXECUTED`):** `/sql/01_ddl.sql` through `/sql/06_validation.sql` were written for Oracle 12c+/19c+ syntax but **not executed** locally because no Oracle client/server is installed in this environment.
+- **Power BI `.pbix` Not Generated Directly:** Power BI Desktop was not executed locally; instead, `/powerbi/data/*.csv`, DAX measures, connection notes, and a 45-minute build guide are provided.
+- **Unresolved Out-of-Range Marks:** `6` invalid entries (`3` negative, `3` above max) remain `NULL` (`INVALID_MARK`) until corrected raw values are provided and the pipeline is re-run.

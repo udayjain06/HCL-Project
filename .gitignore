@@ -1,0 +1,28 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Power BI temporary/backup files
+*.pbix~
+*.tmp
+*.bak
+
+# Oracle SQL*Plus / SQL*Loader logs and temporary spools
+*.log
+*.bad
+*.dsc
+*.spool
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,9 @@
+# Core ETL, data processing, validation, and analytics
+# Tested on Python 3.13.12
+pandas==3.1.0
+numpy==2.4.6
+
+# Jupyter notebook support (/python/clean_merge.ipynb)
+nbformat==5.11.1
+jupyter_client==8.9.1
+ipykernel==7.3.0
