@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance & Attendance Dashboard</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    header .subtitle { font-size: 0.82rem; color: #cbd5e1; margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+    .tab-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 18px 24px 36px; }
+
+    .slicer-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .slicer { display: flex; flex-direction: column; gap: 4px; min-width: 170px; flex: 1; }
+    .slicer label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .slicer select {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .reset-btn {
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .reset-btn:hover { background: #e2e8f0; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--blue);
+    }
+    .kpi-card.green { border-top-color: var(--green); }
+    .kpi-card.teal { border-top-color: var(--teal); }
+    .kpi-card.amber { border-top-color: var(--amber); }
+    .kpi-card.red { border-top-color: var(--red); }
+    .kpi-card.purple { border-top-color: var(--purple); }
+    .kpi-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; margin-top: 4px; color: var(--navy); }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .card .card-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .badge-pass { background: #dcfce7; color: #166534; }
+    .badge-fail { background: #ffedd5; color: #9a3412; }
+    .badge-detained { background: #fee2e2; color: #991b1b; }
+    .badge-absent { background: #ede9fe; color: #5b21b6; }
+    .badge-invalid { background: #e2e8f0; color: #334155; }
+    .badge-top { background: #fef3c7; color: #92400e; }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+    .crumb-btn {
+      background: #eff6ff;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .crumb-btn:hover { background: #dbeafe; }
+
+    .chart-wrap { position: relative; width: 100%; overflow-x: auto; }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      line-height: 1.4;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 999;
+      max-width: 260px;
+    }
+
+    .table-scroll { max-height: 360px; overflow-y: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.76rem; margin-top: 8px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Student Performance &amp; Attendance Dashboard</h1>
+      <div class="subtitle">Local Interactive Preview &middot; Source: /powerbi/data/*.csv &middot; Author: Uday Jain (udayjain06)</div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="overview">Page 1: Overview</button>
+      <button class="tab-btn" data-tab="performance">Page 2: Performance</button>
+      <button class="tab-btn" data-tab="attendance">Page 3: Attendance</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- Global Slicers -->
+    <div class="slicer-bar">
+      <div class="slicer">
+        <label for="f-class">Class</label>
+        <select id="f-class"><option value="ALL">All Classes</option></select>
+      </div>
+      <div class="slicer">
+        <label for="f-subject">Subject</label>
+        <select id="f-subject"><option value="ALL">All Subjects</option></select>
+      </div>
+      <div class="slicer">
+        <label for="f-grade">Grade</label>
+        <select id="f-grade">
+          <option value="ALL">All Grades</option>
+          <option value="O">O</option>
+          <option value="A+">A+</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+          <option value="F">F</option>
+        </select>
+      </div>
+      <div class="slicer">
+        <label for="f-att">Attendance Flag (&lt; 75%)</label>
+        <select id="f-att">
+          <option value="ALL">All Students</option>
+          <option value="N">N (&gt;= 75% Eligible)</option>
+          <option value="Y">Y (&lt; 75% Low Attendance)</option>
+        </select>
+      </div>
+      <button class="reset-btn" id="reset-btn">Reset Filters</button>
+    </div>
+
+    <!-- PAGE 1: OVERVIEW -->
+    <section id="page-overview" class="page active">
+      <div class="kpi-grid" id="overview-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Overall Pass Rate vs 80% Target</h2>
+          <div class="card-desc">Formula: students with grade != 'F' / total students</div>
+          <div class="chart-wrap" id="gauge-chart"></div>
+        </div>
+        <div class="card">
+          <h2>Class Comparison: Pass Rate % &amp; Attendance %</h2>
+          <div class="card-desc">Side-by-side performance across CSE-S3-A, CSE-S3-B, CSE-S3-C</div>
+          <div class="chart-wrap" id="class-bar-chart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Class Summary</h2>
+        <div class="card-desc">Student counts, status split, average marks (NULL absent excluded), and attendance compliance</div>
+        <div class="table-scroll" id="class-summary-table"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: PERFORMANCE -->
+    <section id="page-performance" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Subject-wise Average Marks</h2>
+          <div class="card-desc">Absent and invalid marks kept as NULL (excluded from average). Dashed red line = 40 Pass Mark.</div>
+          <div class="chart-wrap" id="subject-avg-chart"></div>
+        </div>
+        <div class="card">
+          <h2>Grade Distribution (O to F)</h2>
+          <div class="card-desc">Subject-attempt grade distribution under active slicers</div>
+          <div class="chart-wrap" id="grade-dist-chart"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Drill-Down: Class &gt; Section &gt; Student</h2>
+          <div class="card-desc">Click any Class or Section row to drill down to individual students and DENSE_RANK positions</div>
+          <div class="breadcrumb" id="drill-breadcrumb"></div>
+          <div class="table-scroll" id="drill-table"></div>
+        </div>
+        <div class="card">
+          <h2>Topper Table (Class &amp; Subject Toppers with Ties)</h2>
+          <div class="card-desc">DENSE_RANK = 1 toppers; tied students share Rank 1 (e.g., STU001 &amp; STU002 in CSE-S3-A)</div>
+          <div style="margin-bottom: 10px;">
+            <select id="topper-scope" style="padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
+              <option value="ALL">All Toppers (Class + Subject)</option>
+              <option value="CLASS_TOPPER">Class Toppers Only</option>
+              <option value="SUBJECT_TOPPER">Subject Toppers Only</option>
+            </select>
+          </div>
+          <div class="table-scroll" id="topper-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: ATTENDANCE -->
+    <section id="page-attendance" class="page">
+      <div class="kpi-grid" id="attendance-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Low-Attendance List (&lt; 75.0%)</h2>
+          <div class="card-desc">Students flagged low_attendance_flag = 'Y' (including 74.90% borderline STU012 &amp; STU062)</div>
+          <div class="table-scroll" id="low-att-table"></div>
+        </div>
+        <div class="card">
+          <h2>Attendance % vs Average Valid Marks</h2>
+          <div class="card-desc">Hover points for details. Dashed lines mark 75% Min Attendance and 40 Pass Marks.</div>
+          <div class="chart-wrap" id="scatter-chart"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:#16a34a"></i>PASS</span>
+            <span><i class="dot" style="background:#d97706"></i>FAIL</span>
+            <span><i class="dot" style="background:#dc2626"></i>DETAINED</span>
+            <span><i class="dot" style="background:#7c3aed"></i>ABSENT</span>
+            <span><i class="dot" style="background:#64748b"></i>INVALID_MARK</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      HCL-Project06 &middot; Live local view over /powerbi/data CSV exports &middot; Absent marks treated as NULL, never 0
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // RFC-4180 CSV parser preserving blanks cleanly
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let val = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { val += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { val += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(val); val = ""; }
+          else if (ch === '\r' && next === '\n') { row.push(val); rows.push(row); row = []; val = ""; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(val); rows.push(row); row = []; val = ""; }
+          else { val += ch; }
+        }
+      }
+      if (val.length > 0 || row.length > 0) { row.push(val); rows.push(row); }
+      const headers = rows[0];
+      return rows.slice(1).filter(r => r.length === headers.length).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h.trim()] = r[idx]; });
+        return obj;
+      });
+    }
+
+    function toNum(v) {
+      if (v === null || v === undefined || String(v).trim() === "") return null;
+      const n = Number(v);
+      return Number.isNaN(n) ? null : n;
+    }
+
+    function fmt(n, d = 2) {
+      return n === null || n === undefined || Number.isNaN(n) ? "NULL" : Number(n).toFixed(d);
+    }
+
+    function badgeHTML(status) {
+      const map = {
+        PASS: "badge-pass",
+        FAIL: "badge-fail",
+        DETAINED: "badge-detained",
+        ABSENT: "badge-absent",
+        INVALID_MARK: "badge-invalid"
+      };
+      return `<span class="badge ${map[status] || 'badge-invalid'}">${status}</span>`;
+    }
+
+    const STATE = {
+      dimClass: [],
+      dimSubject: [],
+      students: [],
+      details: [],
+      toppers: [],
+      lowAtt: [],
+      drill: { level: "class", classCode: null, section: null }
+    };
+
+    async function loadAll() {
+      const files = [
+        ["dimClass", "/powerbi/data/dim_class.csv"],
+        ["dimSubject", "/powerbi/data/dim_subject.csv"],
+        ["students", "/powerbi/data/vw_student_result.csv"],
+        ["details", "/powerbi/data/vw_subject_marks_detail.csv"],
+        ["toppers", "/powerbi/data/vw_toppers.csv"],
+        ["lowAtt", "/powerbi/data/vw_low_attendance.csv"]
+      ];
+      const loaded = await Promise.all(
+        files.map(async ([k, url]) => [k, parseCSV(await (await fetch(url)).text())])
+      );
+      loaded.forEach(([k, data]) => { STATE[k] = data; });
+
+      // Cast numeric fields cleanly (null remains null!)
+      STATE.students.forEach(s => {
+        s.total_valid_marks = toNum(s.total_valid_marks);
+        s.avg_valid_marks = toNum(s.avg_valid_marks);
+        s.classes_attended = toNum(s.classes_attended);
+        s.classes_held = toNum(s.classes_held);
+        s.overall_attendance_pct = toNum(s.overall_attendance_pct);
+        s.class_rank = toNum(s.class_rank);
+      });
+      STATE.details.forEach(d => {
+        d.marks_obtained = toNum(d.marks_obtained);
+        d.classes_attended = toNum(d.classes_attended);
+        d.classes_held = toNum(d.classes_held);
+        d.subject_attendance_pct = toNum(d.subject_attendance_pct);
+        d.overall_attendance_pct = toNum(d.overall_attendance_pct);
+        d.grade_point = toNum(d.grade_point);
+        d.subject_rank = toNum(d.subject_rank);
+      });
+      STATE.toppers.forEach(t => {
+        t.score_value = toNum(t.score_value);
+        t.percentage_score = toNum(t.percentage_score);
+        t.topper_rank = toNum(t.topper_rank);
+      });
+      STATE.lowAtt.forEach(l => {
+        l.classes_attended = toNum(l.classes_attended);
+        l.classes_held = toNum(l.classes_held);
+        l.overall_attendance_pct = toNum(l.overall_attendance_pct);
+        l.attendance_shortage_pct = toNum(l.attendance_shortage_pct);
+        l.diagnostic_avg_marks = toNum(l.diagnostic_avg_marks);
+      });
+
+      const clsSel = document.getElementById("f-class");
+      STATE.dimClass.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.class_code;
+        opt.textContent = c.class_code;
+        clsSel.appendChild(opt);
+      });
+
+      const subSel = document.getElementById("f-subject");
+      STATE.dimSubject.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.subject_code;
+        opt.textContent = `${s.subject_code} - ${s.subject_name}`;
+        subSel.appendChild(opt);
+      });
+
+      render();
+    }
+
+    function getFilters() {
+      return {
+        cls: document.getElementById("f-class").value,
+        sub: document.getElementById("f-subject").value,
+        grade: document.getElementById("f-grade").value,
+        att: document.getElementById("f-att").value,
+        topperScope: document.getElementById("topper-scope").value
+      };
+    }
+
+    function filterData(f) {
+      const details = STATE.details.filter(d =>
+        (f.cls === "ALL" || d.class_code === f.cls) &&
+        (f.sub === "ALL" || d.subject_code === f.sub) &&
+        (f.grade === "ALL" || d.grade === f.grade) &&
+        (f.att === "ALL" || d.low_attendance_flag === f.att)
+      );
+
+      // When subject is ALL, filter student overall rows directly; when subject is picked,
+      // restrict to students matching the filtered subject detail rows.
+      let students;
+      if (f.sub === "ALL") {
+        students = STATE.students.filter(s =>
+          (f.cls === "ALL" || s.class_code === f.cls) &&
+          (f.grade === "ALL" || s.overall_grade === f.grade) &&
+          (f.att === "ALL" || s.low_attendance_flag === f.att)
+        );
+      } else {
+        const allowedIds = new Set(details.map(d => d.student_id));
+        students = STATE.students.filter(s => allowedIds.has(s.student_id));
+      }
+      return { details, students };
+    }
+
+    function computeMetrics(students, details, f) {
+      const totalStudents = students.length;
+      let passRate = 0;
+      let passedCount = 0;
+      if (f.sub === "ALL") {
+        passedCount = students.filter(s => s.overall_grade !== "F").length;
+        passRate = totalStudents ? (passedCount / totalStudents) * 100 : 0;
+      } else {
+        passedCount = details.filter(d => d.grade !== "F").length;
+        passRate = details.length ? (passedCount / details.length) * 100 : 0;
+      }
+
+      const validMarks = details.map(d => d.marks_obtained).filter(v => v !== null);
+      const avgMarks = validMarks.length ? validMarks.reduce((a, b) => a + b, 0) / validMarks.length : null;
+
+      const attAttended = details.reduce((a, d) => a + (d.classes_attended || 0), 0);
+      const attHeld = details.reduce((a, d) => a + (d.classes_held || 0), 0);
+      const attPct = attHeld ? (attAttended / attHeld) * 100 : 0;
+
+      const lowAttCount = new Set(students.filter(s => s.low_attendance_flag === "Y").map(s => s.student_id)).size;
+      const absentCount = details.filter(d => d.is_absent === "Y").length;
+
+      return { totalStudents, passedCount, passRate, avgMarks, attPct, lowAttCount, absentCount };
+    }
+
+    function renderKPICards(m) {
+      document.getElementById("overview-kpis").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Total Students</div><div class="kpi-value">${m.totalStudents}</div><div class="kpi-sub">Active cohort slice</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Pass Rate %</div><div class="kpi-value">${m.passRate.toFixed(2)}%</div><div class="kpi-sub">Grade != F</div></div>
+        <div class="kpi-card"><div class="kpi-label">Avg Marks</div><div class="kpi-value">${fmt(m.avgMarks, 2)}</div><div class="kpi-sub">NULL absent excluded</div></div>
+        <div class="kpi-card teal"><div class="kpi-label">Attendance %</div><div class="kpi-value">${m.attPct.toFixed(2)}%</div><div class="kpi-sub">Attended / Held</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Low Attendance (&lt;75%)</div><div class="kpi-value">${m.lowAttCount}</div><div class="kpi-sub">Detained students</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">Absent Records</div><div class="kpi-value">${m.absentCount}</div><div class="kpi-sub">NULL marks preserved</div></div>
+      `;
+
+      document.getElementById("attendance-kpis").innerHTML = `
+        <div class="kpi-card teal"><div class="kpi-label">Attendance %</div><div class="kpi-value">${m.attPct.toFixed(2)}%</div><div class="kpi-sub">Target &gt;= 75.00%</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Low Attendance Students</div><div class="kpi-value">${m.lowAttCount}</div><div class="kpi-sub">Flagged Y (&lt; 75%)</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">Exam Absent Records</div><div class="kpi-value">${m.absentCount}</div><div class="kpi-sub">Excluded from avg</div></div>
+      `;
+    }
+
+    function renderGauge(passRate) {
+      const pct = Math.max(0, Math.min(100, passRate));
+      const r = 105;
+      const cx = 160, cy = 135;
+      const circumference = Math.PI * r;
+      const fillLen = (pct / 100) * circumference;
+      const targetAngle = Math.PI * (1 - 0.80);
+      const tx1 = cx + (r - 12) * Math.cos(targetAngle);
+      const ty1 = cy - (r - 12) * Math.sin(targetAngle);
+      const tx2 = cx + (r + 12) * Math.cos(targetAngle);
+      const ty2 = cy - (r + 12) * Math.sin(targetAngle);
+
+      document.getElementById("gauge-chart").innerHTML = `
+        <svg viewBox="0 0 320 165" style="max-width:340px;display:block;margin:0 auto;">
+          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#e2e8f0" stroke-width="20" stroke-linecap="round"/>
+          <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${pct >= 80 ? '#16a34a' : '#2563eb'}" stroke-width="20"
+                stroke-dasharray="${fillLen} ${circumference}" stroke-linecap="round"/>
+          <line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#d97706" stroke-width="3" />
+          <text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">${pct.toFixed(1)}%</text>
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" fill="#64748b">Target: 80.0%</text>
+          <text x="${cx - r}" y="${cy + 20}" text-anchor="middle" font-size="11" fill="#64748b">0%</text>
+          <text x="${cx + r}" y="${cy + 20}" text-anchor="middle" font-size="11" fill="#64748b">100%</text>
+        </svg>
+      `;
+    }
+
+    function renderClassComparison(students, details, f) {
+      const classes = ["CSE-S3-A", "CSE-S3-B", "CSE-S3-C"];
+      const rows = classes.map(cls => {
+        const subStu = students.filter(s => s.class_code === cls);
+        const subDet = details.filter(d => d.class_code === cls);
+        const m = computeMetrics(subStu, subDet, f);
+        return { cls, ...m };
+      });
+
+      const w = 480, h = 210, padL = 42, padB = 34, padT = 18;
+      const chartH = h - padB - padT;
+      const groupW = (w - padL - 20) / classes.length;
+
+      let bars = "";
+      rows.forEach((r, idx) => {
+        const gx = padL + idx * groupW + 18;
+        const h1 = (r.passRate / 100) * chartH;
+        const h2 = (r.attPct / 100) * chartH;
+        bars += `
+          <rect x="${gx}" y="${padT + chartH - h1}" width="32" height="${h1}" rx="4" fill="#2563eb"/>
+          <text x="${gx + 16}" y="${padT + chartH - h1 - 5}" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">${r.passRate.toFixed(1)}%</text>
+          <rect x="${gx + 38}" y="${padT + chartH - h2}" width="32" height="${h2}" rx="4" fill="#0d9488"/>
+          <text x="${gx + 54}" y="${padT + chartH - h2 - 5}" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">${r.attPct.toFixed(1)}%</text>
+          <text x="${gx + 35}" y="${h - 10}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${r.cls}</text>
+        `;
+      });
+
+      document.getElementById("class-bar-chart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:520px;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="#cbd5e1"/>
+          <line x1="${padL}" y1="${padT + chartH}" x2="${w - 10}" y2="${padT + chartH}" stroke="#cbd5e1"/>
+          ${bars}
+        </svg>
+        <div class="legend">
+          <span><i class="dot" style="background:#2563eb"></i>Pass Rate %</span>
+          <span><i class="dot" style="background:#0d9488"></i>Attendance %</span>
+        </div>
+      `;
+
+      // Class summary table
+      let tbl = `<table><thead><tr>
+        <th>Class</th><th class="num">Students</th><th class="num">Passed</th><th class="num">Fail</th>
+        <th class="num">Detained</th><th class="num">Absent</th><th class="num">Invalid</th>
+        <th class="num">Pass Rate %</th><th class="num">Avg Marks</th><th class="num">Attendance %</th>
+      </tr></thead><tbody>`;
+      classes.forEach(cls => {
+        const subStu = students.filter(s => s.class_code === cls);
+        const subDet = details.filter(d => d.class_code === cls);
+        const m = computeMetrics(subStu, subDet, f);
+        const cFail = subStu.filter(s => s.overall_pass_status === "FAIL").length;
+        const cDet = subStu.filter(s => s.overall_pass_status === "DETAINED").length;
+        const cAbs = subStu.filter(s => s.overall_pass_status === "ABSENT").length;
+        const cInv = subStu.filter(s => s.overall_pass_status === "INVALID_MARK").length;
+        tbl += `<tr>
+          <td><strong>${cls}</strong></td><td class="num">${subStu.length}</td><td class="num">${m.passedCount}</td>
+          <td class="num">${cFail}</td><td class="num">${cDet}</td><td class="num">${cAbs}</td><td class="num">${cInv}</td>
+          <td class="num"><strong>${m.passRate.toFixed(2)}%</strong></td>
+          <td class="num">${fmt(m.avgMarks)}</td><td class="num">${m.attPct.toFixed(2)}%</td>
+        </tr>`;
+      });
+      tbl += "</tbody></table>";
+      document.getElementById("class-summary-table").innerHTML = tbl;
+    }
+
+    function renderSubjectAverages(details) {
+      const subs = STATE.dimSubject.map(s => {
+        const rows = details.filter(d => d.subject_code === s.subject_code);
+        const valid = rows.map(r => r.marks_obtained).filter(v => v !== null);
+        const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
+        return { code: s.subject_code, name: s.subject_name, avg, n: valid.length };
+      }).sort((a, b) => a.avg - b.avg);
+
+      const w = 540, h = 220, padL = 200, padR = 55, padT = 16, rowH = 36;
+      const barMaxW = w - padL - padR;
+      const passX = padL + (40 / 100) * barMaxW;
+
+      let content = "";
+      subs.forEach((s, i) => {
+        const y = padT + i * rowH;
+        const bw = (s.avg / 100) * barMaxW;
+        const color = i === 0 && s.n > 0 ? "#d97706" : "#2563eb";
+        content += `
+          <text x="${padL - 8}" y="${y + 18}" text-anchor="end" font-size="11.5" fill="#334155">${s.code}: ${s.name}</text>
+          <rect x="${padL}" y="${y + 4}" width="${bw}" height="20" rx="4" fill="${color}" />
+          <text x="${padL + bw + 6}" y="${y + 18}" font-size="11.5" font-weight="600" fill="#0f172a">${s.n ? s.avg.toFixed(2) : "N/A"}</text>
+        `;
+      });
+
+      document.getElementById("subject-avg-chart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;">
+          ${content}
+          <line x1="${passX}" y1="6" x2="${passX}" y2="${padT + subs.length * rowH}" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="2" />
+          <text x="${passX}" y="${padT + subs.length * rowH + 14}" text-anchor="middle" font-size="10.5" fill="#dc2626" font-weight="600">Pass Mark (40)</text>
+        </svg>
+      `;
+    }
+
+    function renderGradeDistribution(details) {
+      const order = ["O", "A+", "A", "B", "C", "D", "F"];
+      const colors = { O: "#15803d", "A+": "#16a34a", A: "#22c55e", B: "#3b82f6", C: "#f59e0b", D: "#fb923c", F: "#dc2626" };
+      const counts = order.map(g => ({ grade: g, cnt: details.filter(d => d.grade === g).length }));
+      const maxC = Math.max(1, ...counts.map(c => c.cnt));
+
+      const w = 480, h = 220, padL = 38, padB = 30, padT = 22;
+      const chartH = h - padB - padT;
+      const slot = (w - padL - 16) / order.length;
+
+      let bars = "";
+      counts.forEach((c, i) => {
+        const x = padL + i * slot + 10;
+        const bh = (c.cnt / maxC) * chartH;
+        bars += `
+          <rect x="${x}" y="${padT + chartH - bh}" width="${slot - 20}" height="${bh}" rx="4" fill="${colors[c.grade]}"/>
+          <text x="${x + (slot - 20) / 2}" y="${padT + chartH - bh - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${c.cnt}</text>
+          <text x="${x + (slot - 20) / 2}" y="${h - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${c.grade}</text>
+        `;
+      });
+
+      document.getElementById("grade-dist-chart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="#cbd5e1"/>
+          <line x1="${padL}" y1="${padT + chartH}" x2="${w - 8}" y2="${padT + chartH}" stroke="#cbd5e1"/>
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderDrillDown(students) {
+      const bc = document.getElementById("drill-breadcrumb");
+      const tblWrap = document.getElementById("drill-table");
+      const d = STATE.drill;
+
+      let crumbs = `<button class="crumb-btn" onclick="setDrill('class', null, null)">All Classes</button>`;
+      if (d.classCode) crumbs += ` <span>&gt;</span> <button class="crumb-btn" onclick="setDrill('section', '${d.classCode}', null)">${d.classCode}</button>`;
+      if (d.section) crumbs += ` <span>&gt;</span> <strong>Section ${d.section}</strong>`;
+      bc.innerHTML = crumbs;
+
+      if (d.level === "class") {
+        const groups = ["CSE-S3-A", "CSE-S3-B", "CSE-S3-C"].map(cls => {
+          const rows = students.filter(s => s.class_code === cls);
+          const avg = rows.length ? rows.reduce((a, r) => a + (r.avg_valid_marks || 0), 0) / rows.length : null;
+          const passed = rows.filter(r => r.overall_grade !== "F").length;
+          return { cls, n: rows.length, passed, passRate: rows.length ? (passed / rows.length) * 100 : 0, avg };
+        });
+        tblWrap.innerHTML = `<table><thead><tr><th>Class</th><th class="num">Students</th><th class="num">Pass Rate %</th><th class="num">Avg Marks</th></tr></thead><tbody>` +
+          groups.map(g => `<tr style="cursor:pointer" onclick="setDrill('section', '${g.cls}', null)">
+            <td><strong style="color:#2563eb">${g.cls} &rarr;</strong></td>
+            <td class="num">${g.n}</td><td class="num">${g.passRate.toFixed(2)}%</td><td class="num">${fmt(g.avg)}</td>
+          </tr>`).join("") + `</tbody></table>`;
+      } else if (d.level === "section") {
+        const rows = students.filter(s => s.class_code === d.classCode);
+        const sections = [...new Set(rows.map(r => r.section))].sort();
+        tblWrap.innerHTML = `<table><thead><tr><th>Section</th><th class="num">Students</th><th class="num">Passed</th><th class="num">Avg Attendance %</th></tr></thead><tbody>` +
+          sections.map(sec => {
+            const sr = rows.filter(r => r.section === sec);
+            const passed = sr.filter(r => r.overall_grade !== "F").length;
+            const att = sr.length ? sr.reduce((a, r) => a + r.overall_attendance_pct, 0) / sr.length : 0;
+            return `<tr style="cursor:pointer" onclick="setDrill('student', '${d.classCode}', '${sec}')">
+              <td><strong style="color:#2563eb">Section ${sec} &rarr;</strong></td>
+              <td class="num">${sr.length}</td><td class="num">${passed}</td><td class="num">${att.toFixed(2)}%</td>
+            </tr>`;
+          }).join("") + `</tbody></table>`;
+      } else {
+        const rows = students
+          .filter(s => s.class_code === d.classCode && s.section === d.section)
+          .sort((a, b) => (a.class_rank ?? 999) - (b.class_rank ?? 999) || (b.total_valid_marks || 0) - (a.total_valid_marks || 0));
+        tblWrap.innerHTML = `<table><thead><tr>
+          <th class="num">Rank</th><th>ID</th><th>Name</th><th class="num">Total</th><th class="num">Avg</th><th class="num">Att %</th><th>Grade</th><th>Status</th>
+        </tr></thead><tbody>` +
+          rows.map(r => `<tr>
+            <td class="num">${r.class_rank ?? "-"}</td><td>${r.student_id}</td><td>${r.full_name}</td>
+            <td class="num">${fmt(r.total_valid_marks, 0)}</td><td class="num">${fmt(r.avg_valid_marks)}</td>
+            <td class="num">${fmt(r.overall_attendance_pct)}%</td><td><strong>${r.overall_grade}</strong></td>
+            <td>${badgeHTML(r.overall_pass_status)}</td>
+          </tr>`).join("") + `</tbody></table>`;
+      }
+    }
+
+    window.setDrill = function(level, classCode, section) {
+      STATE.drill = { level, classCode, section };
+      const f = getFilters();
+      const { students } = filterData(f);
+      renderDrillDown(students);
+    };
+
+    function renderToppers(f) {
+      const rows = STATE.toppers.filter(t =>
+        (f.cls === "ALL" || t.class_code === f.cls) &&
+        (f.sub === "ALL" || t.subject_code === f.sub || t.subject_code === "ALL") &&
+        (f.topperScope === "ALL" || t.topper_scope === f.topperScope)
+      );
+      document.getElementById("topper-table").innerHTML = `<table><thead><tr>
+        <th>Scope</th><th>Class</th><th>Subject</th><th>Student</th><th class="num">Score</th><th>Grade</th><th class="num">Rank</th>
+      </tr></thead><tbody>` +
+        rows.map(r => `<tr>
+          <td><span class="badge badge-top">${r.topper_scope === "CLASS_TOPPER" ? "Class" : "Subject"}</span></td>
+          <td>${r.class_code}</td><td>${r.subject_code}</td>
+          <td>${r.student_id} &middot; <strong>${r.full_name}</strong></td>
+          <td class="num">${fmt(r.score_value, 0)} (${fmt(r.percentage_score)}%)</td>
+          <td><strong>${r.grade}</strong></td>
+          <td class="num"><strong>#${r.topper_rank}</strong></td>
+        </tr>`).join("") + `</tbody></table>`;
+    }
+
+    function renderLowAttendance(f) {
+      const rows = STATE.lowAtt.filter(l =>
+        (f.cls === "ALL" || l.class_code === f.cls) &&
+        (f.att !== "N")
+      );
+      document.getElementById("low-att-table").innerHTML = `<table><thead><tr>
+        <th>Class</th><th>ID</th><th>Name</th><th class="num">Attended</th><th class="num">Att %</th><th class="num">Shortage</th><th class="num">Diag Avg</th><th>Status</th>
+      </tr></thead><tbody>` +
+        rows.map(r => `<tr>
+          <td>${r.class_code}</td><td>${r.student_id}</td><td>${r.full_name}</td>
+          <td class="num">${r.classes_attended}/${r.classes_held}</td>
+          <td class="num" style="color:#991b1b;font-weight:700">${fmt(r.overall_attendance_pct)}%</td>
+          <td class="num">-${fmt(r.attendance_shortage_pct)}%</td>
+          <td class="num">${fmt(r.diagnostic_avg_marks)}</td>
+          <td>${badgeHTML(r.overall_pass_status)}</td>
+        </tr>`).join("") + `</tbody></table>`;
+    }
+
+    function renderScatter(students) {
+      const w = 520, h = 320, padL = 48, padR = 20, padT = 20, padB = 38;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const minX = 50, maxX = 100, minY = 30, maxY = 100;
+      const xPos = x => padL + ((x - minX) / (maxX - minX)) * plotW;
+      const yPos = y => padT + plotH - ((y - minY) / (maxY - minY)) * plotH;
+
+      const colors = { PASS: "#16a34a", FAIL: "#d97706", DETAINED: "#dc2626", ABSENT: "#7c3aed", INVALID_MARK: "#64748b" };
+      const refX = xPos(75), refY = yPos(40);
+
+      const dots = students.filter(s => s.overall_attendance_pct !== null && s.avg_valid_marks !== null).map((s, idx) => {
+        const cx = xPos(s.overall_attendance_pct);
+        const cy = yPos(s.avg_valid_marks);
+        const c = colors[s.overall_pass_status] || "#64748b";
+        return `<circle class="sc-dot" data-idx="${idx}" data-sid="${s.student_id}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.8" fill="${c}" fill-opacity="0.82" stroke="#fff" stroke-width="1"/>`;
+      }).join("");
+
+      document.getElementById("scatter-chart").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#cbd5e1"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#cbd5e1"/>
+          <line x1="${refX}" y1="${padT}" x2="${refX}" y2="${padT + plotH}" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="1.6"/>
+          <text x="${refX - 4}" y="${padT + 12}" text-anchor="end" font-size="10.5" fill="#dc2626" font-weight="600">75% Min Att</text>
+          <line x1="${padL}" y1="${refY}" x2="${w - padR}" y2="${refY}" stroke="#d97706" stroke-dasharray="5 4" stroke-width="1.6"/>
+          <text x="${w - padR - 4}" y="${refY - 5}" text-anchor="end" font-size="10.5" fill="#d97706" font-weight="600">40 Pass Marks</text>
+          <text x="${padL + plotW / 2}" y="${h - 8}" text-anchor="middle" font-size="11.5" fill="#475569">Overall Attendance % (50% - 100%)</text>
+          <text x="14" y="${padT + plotH / 2}" text-anchor="middle" font-size="11.5" fill="#475569" transform="rotate(-90 14 ${padT + plotH / 2})">Avg Valid Marks (30 - 100)</text>
+          ${dots}
+        </svg>
+      `;
+
+      const tip = document.getElementById("tooltip");
+      const byId = Object.fromEntries(students.map(s => [s.student_id, s]));
+      document.querySelectorAll(".sc-dot").forEach(el => {
+        el.addEventListener("mouseenter", ev => {
+          const s = byId[el.dataset.sid];
+          if (!s) return;
+          tip.innerHTML = `<strong>${s.student_id} &middot; ${s.full_name}</strong><br>
+            Class: ${s.class_code}<br>
+            Avg Marks: ${fmt(s.avg_valid_marks)}<br>
+            Attendance: ${fmt(s.overall_attendance_pct)}% (${s.classes_attended}/${s.classes_held})<br>
+            Grade: <strong>${s.overall_grade}</strong> (${s.overall_pass_status})`;
+          tip.style.display = "block";
+        });
+        el.addEventListener("mousemove", ev => {
+          tip.style.left = `${ev.clientX + 14}px`;
+          tip.style.top = `${ev.clientY + 14}px`;
+        });
+        el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+      });
+    }
+
+    function render() {
+      const f = getFilters();
+      const { details, students } = filterData(f);
+      const metrics = computeMetrics(students, details, f);
+
+      renderKPICards(metrics);
+      renderGauge(metrics.passRate);
+      renderClassComparison(students, details, f);
+      renderSubjectAverages(details);
+      renderGradeDistribution(details);
+      renderDrillDown(students);
+      renderToppers(f);
+      renderLowAttendance(f);
+      renderScatter(students);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`page-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    ["f-class", "f-subject", "f-grade", "f-att", "topper-scope"].forEach(id => {
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      document.getElementById("f-class").value = "ALL";
+      document.getElementById("f-subject").value = "ALL";
+      document.getElementById("f-grade").value = "ALL";
+      document.getElementById("f-att").value = "ALL";
+      document.getElementById("topper-scope").value = "ALL";
+      STATE.drill = { level: "class", classCode: null, section: null };
+      render();
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>
