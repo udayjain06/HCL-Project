@@ -790,6 +790,7 @@
         (f.cls === "ALL" || t.class_code === f.cls) &&
         (f.sub === "ALL" || t.subject_code === f.sub || t.subject_code === "ALL") &&
         (f.att === "ALL" || t.low_attendance_flag === f.att) &&
+        (f.grade === "ALL" || t.grade === f.grade) &&
         (f.topperScope === "ALL" || t.topper_scope === f.topperScope)
       );
       document.getElementById("topper-table").innerHTML = `<table><thead><tr>
@@ -808,7 +809,8 @@
     function renderLowAttendance(f) {
       const rows = STATE.lowAtt.filter(l =>
         (f.cls === "ALL" || l.class_code === f.cls) &&
-        (f.att !== "N")
+        (f.att === "ALL" || l.low_attendance_flag === f.att) &&
+        (f.grade === "ALL" || l.overall_grade === f.grade)
       );
       document.getElementById("low-att-table").innerHTML = `<table><thead><tr>
         <th>Class</th><th>ID</th><th>Name</th><th class="num">Attended</th><th class="num">Att %</th><th class="num">Shortage</th><th class="num">Diag Avg</th><th>Status</th>
