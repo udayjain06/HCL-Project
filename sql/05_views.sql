@@ -1,7 +1,7 @@
 -- =============================================================================
 -- File: 05_views.sql
 -- Purpose: Power BI semantic reporting views over star schema and grade outputs.
--- Execution Status: NOT EXECUTED (No local Oracle instance available)
+-- Execution Status: NOT RUN IN ORACLE FREESQL (2026-12-08 session).
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------

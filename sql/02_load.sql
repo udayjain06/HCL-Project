@@ -2,15 +2,15 @@
 -- File: 02_load.sql
 -- Purpose: Load cleaned CSV datasets from /data/clean and /data/raw/handcheck_20.csv
 --          into the Oracle star schema.
--- Execution Status: NOT EXECUTED (No local Oracle instance available)
+-- Execution Status: EXECUTED ON ORACLE FREESQL 26AI (2026-12-08; final COMMIT observed); current source fix not rerun.
 -- =============================================================================
 -- LOAD APPROACH CHOSEN: Oracle SQL INSERT Script (vs. SQL*Loader .ctl files)
 --   Why INSERT script was chosen:
 --     1. Works identically in Oracle XE, SQL*Plus, SQL Developer, and Oracle Live SQL
 --        without requiring OS-specific file paths, server DIRECTORY objects, or
 --        the external sqlldr binary.
---     2. Uses SET DEFINE OFF so ampersands (e.g., 'Data Structures and Algorithms')
---        are treated as literal text rather than SQL*Plus substitution prompts.
+--     2. Uses CHR(38) for ampersands in data strings so FreeSQL does not prompt
+--        for substitutions; SET DEFINE OFF also protects SQL*Plus execution.
 --     3. Resolves surrogate keys dynamically via natural business keys
 --        (student_id, subject_code, class_code) and preserves NULL for absent/invalid
 --        marks instead of converting blanks to 0.

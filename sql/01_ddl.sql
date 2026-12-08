@@ -2,7 +2,7 @@
 -- File: 01_ddl.sql
 -- Purpose: Create Oracle star schema tables, constraints, and indexes for the
 --          Student Performance and Attendance Dashboard.
--- Execution Status: NOT EXECUTED (No local Oracle instance available)
+-- Execution Status: EXECUTED ON ORACLE FREESQL 26AI (2026-12-08; final index creation observed).
 -- =============================================================================
 
 -- Clean up existing objects safely if re-running script

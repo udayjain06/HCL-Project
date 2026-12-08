@@ -2,7 +2,7 @@
 -- File: 06_validation.sql
 -- Purpose: Compare CALCULATE_GRADES procedure output (STUDENT_RESULTS + GRADES)
 --          against the 20 manually verified students in HANDCHECK_20_REF.
--- Execution Status: NOT EXECUTED (No local Oracle instance available)
+-- Execution Status: NOT RUN IN ORACLE FREESQL (2026-12-08 session).
 -- =============================================================================
 
 -- 1. Row-by-row MATCH / MISMATCH comparison for all 20 handcheck students

@@ -66,12 +66,13 @@ HCL-Project06/
 │   ├── dq_log.csv                          # Row-level audit log of 9 issue types (42 instances)
 │   └── insights_summary.md                 # 8 verified cohort insights with exact script commands
 ├── sql/
-│   ├── 01_ddl.sql                          # Star schema DDL, constraints, and indexes (NOT EXECUTED locally)
-│   ├── 02_load.sql                         # Portable Oracle INSERT script (NOT EXECUTED locally)
-│   ├── 03_grade_procedure.sql              # PL/SQL CALCULATE_GRADES procedure (NOT EXECUTED locally)
-│   ├── 04_queries.sql                      # 5 KPI analytical queries (NOT EXECUTED locally)
-│   ├── 05_views.sql                        # 5 Power BI views (NOT EXECUTED locally)
-│   └── 06_validation.sql                   # SQL MATCH/MISMATCH check vs HANDCHECK_20_REF (NOT EXECUTED locally)
+│   ├── 01_ddl.sql                          # Executed in FreeSQL; final index creation observed
+│   ├── 02_load.sql                         # Final COMMIT observed; current ampersand-safe edit needs rerun
+│   ├── 03_grade_procedure.sql              # Run attempted; result not confirmed
+│   ├── 04_queries.sql                      # Not yet run in the Oracle worksheet
+│   ├── 05_views.sql                        # Not yet run in the Oracle worksheet
+│   ├── 06_validation.sql                   # Oracle MATCH/MISMATCH result still pending
+│   └── oracle_execution_log.md             # Observed FreeSQL output and validation limits
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -101,8 +102,8 @@ python powerbi/export_for_powerbi.py
 python python/insights.py
 ```
 
-### Step 2: Oracle SQL + PL/SQL *(NOT EXECUTED locally — run in Oracle XE / 19c+ / Live SQL)*
-Execute the scripts in strict numbered order using SQL*Plus, SQLcl, or Oracle SQL Developer:
+### Step 2: Oracle SQL + PL/SQL *(partially executed in Oracle FreeSQL)*
+On 2026-12-08, `01_ddl.sql` reached its final index creation and `02_load.sql` reached its final `COMMIT` in Oracle FreeSQL 26ai. The loader was then revised to avoid FreeSQL ampersand-substitution prompts and needs a clean rerun. The procedure run was attempted but its result was not confirmed; `04_queries.sql` through `06_validation.sql` remain pending. See [`sql/oracle_execution_log.md`](sql/oracle_execution_log.md) for the observed output. Run the numbered scripts in order using the Oracle worksheet, SQL*Plus, SQLcl, or Oracle SQL Developer:
 1. `@sql/01_ddl.sql` — Creates dimension, fact, `GRADES`, `STUDENT_RESULTS`, and `HANDCHECK_20_REF` tables.
 2. `@sql/02_load.sql` — Loads cleaned datasets and handcheck reference rows (`SET DEFINE OFF;` enabled).
 3. `@sql/03_grade_procedure.sql` — Compiles `CALCULATE_GRADES`, then run:
@@ -112,7 +113,7 @@ Execute the scripts in strict numbered order using SQL*Plus, SQLcl, or Oracle SQ
    ```
 4. `@sql/04_queries.sql` — Runs class pass rate, `DENSE_RANK` toppers, low-attendance, subject averages, and absent list.
 5. `@sql/05_views.sql` — Creates `VW_STUDENT_RESULT`, `VW_CLASS_SUMMARY`, `VW_LOW_ATTENDANCE`, `VW_TOPPERS`, and `VW_SUBJECT_MARKS_DETAIL`.
-6. `@sql/06_validation.sql` — Compares `CALCULATE_GRADES` output against `HANDCHECK_20_REF` (`MATCH` / `MISMATCH`).
+6. `@sql/06_validation.sql` — Compares `CALCULATE_GRADES` output against `HANDCHECK_20_REF` (`MATCH` / `MISMATCH`); the Oracle `20 MATCH, 0 MISMATCH` result has not yet been captured.
 
 ### Step 3: Power BI Dashboard *(`.pbix` build pending)*
 1. Follow [`powerbi/connection_notes.md`](powerbi/connection_notes.md) to connect Power BI Desktop to `/powerbi/data/*.csv` (or the Oracle views).
@@ -178,6 +179,6 @@ Running `python python/validate_grades.py` against [`data/raw/handcheck_20.csv`]
 ## 8. Limitations
 
 - **Synthetic Data (`seed = 42`):** Marks and attendance for non-curated students were generated independently (`r = 0.0433` Pearson correlation), unlike real cohorts where attendance often correlates more strongly with marks.
-- **Oracle SQL Scripts (`NOT EXECUTED`):** `/sql/01_ddl.sql` through `/sql/06_validation.sql` were written for Oracle 12c+/19c+ syntax but **not executed** locally because no Oracle client/server is installed in this environment.
+- **Oracle SQL Scripts (partially executed remotely):** `01_ddl.sql` and `02_load.sql` reached their final statements in Oracle FreeSQL 26ai. The current ampersand-safe loader source still needs a rerun; the procedure outcome is unconfirmed; queries, views, and Oracle handcheck validation remain pending. No local Oracle client/server is installed. See [`sql/oracle_execution_log.md`](sql/oracle_execution_log.md).
 - **Power BI `.pbix` Pending:** The exported CSVs, DAX measures, connection notes, build guide, HTML browser preview, and static preview assets are present. Power BI Desktop was installed during this session, but desktop control was denied, so no `.pbix` or Power BI Desktop captures were produced.
 - **Unresolved Out-of-Range Marks:** `6` invalid entries (`3` negative, `3` above max) remain `NULL` (`INVALID_MARK`) until corrected raw values are provided and the pipeline is re-run.
