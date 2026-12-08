@@ -142,7 +142,7 @@ CREATE TABLE FACT_ATTENDANCE (
 );
 
 -- -----------------------------------------------------------------------------
--- 3. PL/SQL Output Tables & Handcheck Reference Table
+-- 3. PL/SQL Output Tables and Handcheck Reference Table
 -- -----------------------------------------------------------------------------
 
 -- Subject-grain output table populated by CALCULATE_GRADES
@@ -223,7 +223,7 @@ CREATE TABLE HANDCHECK_20_REF (
 );
 
 -- -----------------------------------------------------------------------------
--- 4. Performance Indexes on Foreign Keys & Analytical Filters
+-- 4. Performance Indexes on Foreign Keys and Analytical Filters
 -- -----------------------------------------------------------------------------
 
 CREATE INDEX idx_fm_student      ON FACT_MARKS (student_key);

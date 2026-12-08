@@ -5,7 +5,7 @@
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- 1. VW_STUDENT_RESULT: Student-level consolidated performance & eligibility
+-- 1. VW_STUDENT_RESULT: Student-level consolidated performance and eligibility
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW VW_STUDENT_RESULT AS
 WITH sub_counts AS (

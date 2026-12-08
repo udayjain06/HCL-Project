@@ -4,7 +4,7 @@
 --          and /docs/kpi_definitions.md.
 -- Execution Status: NOT EXECUTED (No local Oracle instance available)
 -- =============================================================================
--- TRANSACTION & COMMIT STRATEGY:
+-- TRANSACTION AND COMMIT STRATEGY:
 --   1. Validate input thresholds before modifying data.
 --   2. Delete previous GRADES and STUDENT_RESULTS rows so repeated runs are
 --      idempotent (DELETE participates in transactions, unlike TRUNCATE).
@@ -158,7 +158,7 @@ BEGIN
 
     COMMIT;
 
-    -- 4. Compute subject-level DENSE_RANK among eligible passing students per class & subject
+    -- 4. Compute subject-level DENSE_RANK among eligible passing students per class and subject
     MERGE INTO GRADES g
     USING (
         SELECT
@@ -192,7 +192,7 @@ BEGIN
             fm.pass_status  = g.pass_status,
             fm.subject_rank = g.subject_rank;
 
-    -- 5. Populate student-level overall summary & class DENSE_RANK in STUDENT_RESULTS
+    -- 5. Populate student-level overall summary and class DENSE_RANK in STUDENT_RESULTS
     INSERT INTO STUDENT_RESULTS (
         student_key,
         class_key,
