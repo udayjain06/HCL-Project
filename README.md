@@ -39,10 +39,7 @@ HCL-Project06/
 │   ├── dashboard.html                      # Interactive local browser preview
 │   ├── serve_dashboard.py                  # Serves the preview and Power BI CSV exports
 │   ├── preview_walkthrough.mp4             # Silent 12-second CSV-based page preview reel
-│   ├── student_performance_dashboard_walkthrough.mp4 # 3:51 narrated project overview
-│   ├── build_narrated_walkthrough.py         # Rebuilds the overview on Windows
-│   ├── requirements-video.txt               # Optional visual/video dependencies
-│   └── demo_script.md                       # Narration and visual outline
+│   └── demo_script.md                       # Silent preview contents and status
 ├── docs/
 │   ├── img/                                # Static page previews; Power BI captures pending
 │   ├── edge_cases.md                       # Catalog of injected edge cases and student IDs
@@ -158,9 +155,9 @@ Power BI Desktop captures belong at these exact paths inside [`docs/img/`](docs/
 
 The browser preview is explicitly labeled as such; it does not satisfy the Power BI screenshot deliverable. See [`docs/img/README.md`](docs/img/README.md) for capture status.
 
-### CSV-Based Previews and Narrated Overview
+### CSV-Based Preview Images and Video
 
-These preview renderings show the planned three-page layout and are labeled “Not Power BI.” The silent reel holds each page for four seconds. The narrated overview is a spoken project walkthrough over static slides and preview images; it is not a screen recording and does not show a native `.pbix` or live Oracle validation.
+These preview renderings show the planned three-page layout and are labeled “Not Power BI.” The silent reel holds each page for four seconds. It is a static preview, not a screen recording, and does not show a native `.pbix` or live Oracle validation.
 
 | Page | Preview image |
 | :--- | :--- |
@@ -168,9 +165,7 @@ These preview renderings show the planned three-page layout and are labeled “N
 | Performance | ![Performance page preview](docs/img/preview_page2_performance.png) |
 | Attendance | ![Attendance page preview](docs/img/preview_page3_attendance.png) |
 
-[Open the silent preview reel](demo/preview_walkthrough.mp4).
-
-[Open the narrated project overview](demo/student_performance_dashboard_walkthrough.mp4). The narration reports Oracle and Power BI status accurately; the video remains a static visual overview, not an application recording.
+[Open the silent preview reel](demo/preview_walkthrough.mp4). It is a static preview, not a full application demo.
 
 ---
 
