@@ -1,42 +1,67 @@
-# Demo Narration Script (3–4 Minutes)
+# Narrated Project Walkthrough
 
-**Presenter:** Uday Jain (`udayjain06`)  
-**Project:** Student Performance and Attendance Dashboard (HR & Education)  
-**Target Duration:** ~3 minutes 45 seconds  
+**Video:** [`student_performance_dashboard_walkthrough.mp4`](student_performance_dashboard_walkthrough.mp4)
+**Duration:** 3 minutes 51 seconds.
+**Format:** spoken narration over title cards, report figures, and static CSV-based page previews. It is not a screen recording and does not show Power BI Desktop or a live Oracle worksheet.
 
-**Current preview assets:** [`preview_walkthrough.mp4`](preview_walkthrough.mp4) is a silent 12-second reel of static page renderings from the Power BI CSV exports. It is not a screen recording and does not show a `.pbix` or an Oracle session. The narration below describes the project state accurately; record a spoken walkthrough after the Power BI and Oracle steps are complete.
+The narration accurately distinguishes Python hand-check results from Oracle validation. It states that the native `.pbix`, Power BI screenshots, and full Oracle SQL validation are still pending.
 
----
+## 1. Project introduction
 
-### `[0:00 – 0:30]` 1. Problem & Stakeholders *(Show `README.md` / `docs/problem_statement.md`)*
-> "Hi, I'm Uday Jain, and this is my Student Performance and Attendance Dashboard project. In many colleges, exam marks and attendance live in separate spreadsheets with messy text, duplicate entries, and inconsistent absent markers like `'AB'`, `'Absent'`, or blanks that accidentally get averaged as zero. Teachers, HODs, and Exam Admins need one reliable pipeline that enforces grading and attendance rules consistently—tracking pass rates, low-attendance detention below 75%, and fair class rankings."
+**Visual:** `README.md and docs/problem_statement.md`
 
----
+> “Hello, I am Uday Jain. This project combines exam marks, attendance, grading rules, and rankings for college teams. This narrated repository overview uses static visuals; it is not a screen recording. The native Power BI report and final Oracle validation are still pending.”
 
-### `[0:30 – 1:00]` 2. Synthetic Data & Deliberate Edge Cases *(Show `python/generate_data.py` & `docs/edge_cases.md`)*
-> "I started by building `generate_data.py` with a fixed random seed of `42` so every dataset is 100% reproducible. It generates `150` students across 3 sections (`CSE-S3-A`, `B`, `C`) and `5` subjects, along with `754` raw mark rows and `752` attendance rows. I deliberately injected real-world edge cases: `12` absent records across inconsistent formats, `14` students under `75%` attendance—including exact `75.00%` and `74.90%` borderline cases—tied total scores including a Rank 1 class topper tie in `CSE-S3-A`, duplicate rows, trailing spaces, mixed-case names, negative marks, and marks above maximum."
+## 2. Synthetic cohort and edge cases
 
----
+**Visual:** `python/generate_data.py and docs/edge_cases.md`
 
-### `[1:00 – 1:40]` 3. Python Cleaning, Merging & DQ Audit *(Show `python/clean_merge.py` & `reports/dq_log.csv`)*
-> "Next, `clean_merge.py`—and its matching executed Jupyter notebook—cleans and merges everything using `pandas`. First, it trims whitespace and normalizes names to Title Case before deduplicating, catching hidden duplicates with trailing spaces and reducing marks and attendance from `754` and `752` down to `750` clean rows each. Absent markers become `NULL`—never zero—so they stay excluded from averages. Out-of-range marks like `-4` or `78` out of `70` are retained, nullified, flagged for admin review, and logged alongside all `9` issue categories (`42` total instances) in `reports/dq_log.csv`."
+> “The reproducible synthetic cohort uses seed 42: 150 students, three sections, and five subjects. The raw files deliberately include duplicate rows, inconsistent absence markers, name formatting issues, invalid scores, and students at 74.90 and 75.00 attendance.”
 
----
+## 3. Python ETL and data quality
 
-### `[1:40 – 2:20]` 4. Oracle Star Schema & PL/SQL Grading Procedure *(Show `docs/schema.png` & `sql/03_grade_procedure.sql`)*
-> "On the database layer, I designed a star schema with four dimensions—`DIM_STUDENT`, `DIM_SUBJECT`, `DIM_CLASS`, `DIM_DATE`—and two fact tables, `FACT_MARKS` and `FACT_ATTENDANCE`, enforced with primary keys, foreign keys, `0–100` check constraints, and indexes. In `03_grade_procedure.sql`, the `CALCULATE_GRADES` PL/SQL procedure applies our policy in priority order: first checking the configurable `75%` attendance rule for detention, then `NULL` absent or invalid marks, and finally the `O` through `F` scale with `DENSE_RANK` so tied toppers share Rank 1 without gaps. Because Oracle isn't installed on this machine, the SQL scripts are documented and clearly marked `NOT EXECUTED` locally."
+**Visual:** `python/clean_merge.py and reports/dq_log.csv`
 
----
+> “Python cleaning trims and normalizes text, removes duplicate records, joins marks to attendance, and logs data issues. Twelve absence entries become null rather than zero. Six invalid scores are flagged for review. The final extracts contain 750 mark records and 750 attendance records; 14 students are under 75 percent.”
 
-### `[2:20 – 2:45]` 5. 20-Student Hand-Check Validation *(Show `data/raw/handcheck_20.csv` & run `python python/validate_grades.py`)*
-> "To verify our grading logic rigorously without a local Oracle instance, I manually calculated expected grades for `20` edge-case students in `handcheck_20.csv` and wrote `validate_grades.py` to mirror `CALCULATE_GRADES` in Python. Running it confirms a `20/20 MATCH`—from `STU001` and `STU002` tying at Rank 1 with `465`, to `STU011` passing at exact `75.00%` attendance, while `STU012` is detained at `74.90%` despite an `85.00` mark average."
+## 4. Oracle model and grading procedure
 
----
+**Visual:** `docs/schema.png and sql/03_grade_procedure.sql`
 
-### `[2:45 – 3:20]` 6. Dashboard Preview *(Show `demo/dashboard.html`, the `preview_*.png` images, and `powerbi/dashboard_build_guide.md`)*
-> "For reporting, `export_for_powerbi.py` exports view-equivalent CSVs into `/powerbi/data/`, paired with DAX measures and a build guide. The repository also contains a browser preview and static page renderings to make the design reviewable. The planned Power BI pages cover KPI cards and class comparisons, subject averages and unique-ID topper tables, and an attendance risk list with an Attendance-vs-Marks scatter plot. These previews are not a `.pbix` file or Power BI Desktop captures; the native dashboard remains to be built."
+> “The Oracle star schema has student, class, subject, and date dimensions with marks and attendance facts. The grading procedure checks attendance eligibility first, then absence or invalid marks, and finally applies the grade scale. Dense rank preserves ties without gaps.”
 
----
+## 5. Observed Oracle execution status
 
-### `[3:20 – 3:45]` 7. Key Insights & Conclusion *(Show `reports/insights_summary.md` & `python python/insights.py`)*
-> "Finally, `insights.py` computes our cohort findings directly from the cleaned data: overall pass rate is `63.33%` (`95/150`), `CS304` Python Programming is our weakest subject at `58.25` average, `10` of the `14` low-attendance students passed all `5` exams academically, and treating `12` absent marks as `NULL` prevents a `0.97`-mark cohort distortion. The Python mirror matches all `20` manual hand-check records. Oracle execution and the native Power BI build are still pending. Thank you!"
+**Visual:** `sql/oracle_execution_log.md`
+
+> “The FreeSQL 26ai worksheet showed the DDL reach its last index creation and an earlier loader reach Commit complete. The current ampersand-safe loader edit still needs rerunning. The procedure outcome is unconfirmed, and queries, views, and Oracle hand-check validation remain pending.”
+
+## 6. Python hand-check validation
+
+**Visual:** `python/validate_grades.py and data/raw/handcheck_20.csv`
+
+> “Python validation matches all 20 hand-checked students, including tied toppers, an eligible student at exactly 75 percent attendance, and detention at 74.90 percent. This confirms the Python mirror only; no Oracle 20-match result was captured.”
+
+## 7. Overview preview
+
+**Visual:** `docs/img/preview_page1_overview.png`
+
+> “The overview preview shows a 63.33 percent pass rate, or 95 of 150 students, and 86.08 percent overall attendance. These are static renders from exported CSV files, not Power BI Desktop captures.”
+
+## 8. Performance preview
+
+**Visual:** `docs/img/preview_page2_performance.png`
+
+> “The performance preview compares subject averages to the 40 mark pass line and lists unique student IDs. STU001 and STU002 share the top score in section A. The F count includes absence grades with ABSENT status.”
+
+## 9. Attendance preview
+
+**Visual:** `docs/img/preview_page3_attendance.png`
+
+> “The attendance preview lists 14 students below the 75 percent threshold and plots attendance against marks. Ten of those 14 passed academically, so attendance and exam performance are shown separately. Interactive filtering exists in the HTML preview only.”
+
+## 10. Findings and remaining completion work
+
+**Visual:** `reports/insights_summary.md`
+
+> “CS304 Python Programming has the lowest subject average at 58.25. The repository contains the Python pipeline, reports, SQL sources, DAX, exports, and previews. Remaining work is the PBIX, real Power BI screenshots, full Oracle run and validation, and a final application recording.”
