@@ -24,7 +24,7 @@ Full details: [`docs/problem_statement.md`](docs/problem_statement.md), [`docs/k
 | :--- | :--- | :--- |
 | **Data Generation & ETL** | Python `3.13`, `pandas`, `numpy`, Jupyter (`clean_merge.ipynb`) | Reproducible synthetic data (`seed = 42`), standardization, deduplication, `NULL` absent handling, DQ audit logging, Power BI CSV export, and cohort insights |
 | **Database & Business Logic** | Oracle SQL + PL/SQL | Star schema DDL (`DIM_*`, `FACT_*`), portable `INSERT` loader, `CALCULATE_GRADES` procedure, analytical queries, BI views, and SQL hand-check validation |
-| **BI & Visualization** | Power BI Desktop + DAX | 3-page interactive dashboard (**Overview**, **Performance**, **Attendance**) with tie-aware `RANKX(..., DENSE)` and `CONCATENATEX` measures |
+| **BI & Visualization** | Power BI Desktop + DAX | Planned 3-page dashboard (**Overview**, **Performance**, **Attendance**) with tie-aware `RANKX(..., DENSE)` and `CONCATENATEX`; `.pbix` build pending |
 
 ---
 
@@ -36,9 +36,12 @@ HCL-Project06/
 │   ├── clean/                              # Cleaned & merged CSVs (students, subjects, marks, attendance, merged)
 │   └── raw/                                # Reproducible raw CSVs (seed=42) + 20-student handcheck_20.csv
 ├── demo/
-│   └── demo_script.md                      # 3–4 minute timestamped presentation script
+│   ├── dashboard.html                      # Interactive local browser preview
+│   ├── serve_dashboard.py                  # Serves the preview and Power BI CSV exports
+│   ├── preview_walkthrough.mp4             # Silent 12-second CSV-based page preview reel
+│   └── demo_script.md                      # Timestamped presentation script
 ├── docs/
-│   ├── img/                                # Power BI screenshot placeholders
+│   ├── img/                                # Static page previews; Power BI captures pending
 │   ├── edge_cases.md                       # Catalog of injected edge cases and student IDs
 │   ├── grading_rules.md                    # Marks-to-grade scale, pass mark (40%), absent & detention rules
 │   ├── handcheck_working.md                # Step-by-step manual calculations for 20 students
@@ -67,7 +70,7 @@ HCL-Project06/
 │   ├── 02_load.sql                         # Portable Oracle INSERT script (NOT EXECUTED locally)
 │   ├── 03_grade_procedure.sql              # PL/SQL CALCULATE_GRADES procedure (NOT EXECUTED locally)
 │   ├── 04_queries.sql                      # 5 KPI analytical queries (NOT EXECUTED locally)
-│   ├── 05_views.sql                        # 4 Power BI views (NOT EXECUTED locally)
+│   ├── 05_views.sql                        # 5 Power BI views (NOT EXECUTED locally)
 │   └── 06_validation.sql                   # SQL MATCH/MISMATCH check vs HANDCHECK_20_REF (NOT EXECUTED locally)
 ├── .gitignore
 ├── README.md
@@ -108,13 +111,14 @@ Execute the scripts in strict numbered order using SQL*Plus, SQLcl, or Oracle SQ
    EXEC CALCULATE_GRADES(p_min_attendance_pct => 75.0, p_pass_marks => 40.0, p_batch_commit_size => 100);
    ```
 4. `@sql/04_queries.sql` — Runs class pass rate, `DENSE_RANK` toppers, low-attendance, subject averages, and absent list.
-5. `@sql/05_views.sql` — Creates `VW_STUDENT_RESULT`, `VW_CLASS_SUMMARY`, `VW_LOW_ATTENDANCE`, and `VW_TOPPERS`.
+5. `@sql/05_views.sql` — Creates `VW_STUDENT_RESULT`, `VW_CLASS_SUMMARY`, `VW_LOW_ATTENDANCE`, `VW_TOPPERS`, and `VW_SUBJECT_MARKS_DETAIL`.
 6. `@sql/06_validation.sql` — Compares `CALCULATE_GRADES` output against `HANDCHECK_20_REF` (`MATCH` / `MISMATCH`).
 
-### Step 3: Power BI Dashboard *(Manual `.pbix` Build — NOT EXECUTED locally)*
+### Step 3: Power BI Dashboard *(`.pbix` build pending)*
 1. Follow [`powerbi/connection_notes.md`](powerbi/connection_notes.md) to connect Power BI Desktop to `/powerbi/data/*.csv` (or the Oracle views).
 2. Add DAX measures from [`powerbi/dax_measures.md`](powerbi/dax_measures.md).
-3. Build the 3 dashboard pages in ~45 minutes using [`powerbi/dashboard_build_guide.md`](powerbi/dashboard_build_guide.md) and save screenshots into [`docs/img/`](docs/img/).
+3. Build the 3 dashboard pages using [`powerbi/dashboard_build_guide.md`](powerbi/dashboard_build_guide.md), save `powerbi/student_performance_dashboard.pbix`, then capture Power BI Desktop screenshots into [`docs/img/`](docs/img/).
+4. Until that build is complete, [`demo/dashboard.html`](demo/dashboard.html) is an interactive browser preview. The `preview_*.png` images and video are static CSV-based renderings, not Power BI Desktop captures.
 
 ---
 
@@ -139,8 +143,8 @@ Computed directly via `python python/insights.py`:
 ### Star Schema Diagram
 ![Star Schema ER Diagram](docs/schema.png)
 
-### Power BI Dashboard Screenshots (Placeholders in `/docs/img`)
-Once you complete the `.pbix` build via `powerbi/dashboard_build_guide.md`, save screenshots at these exact paths inside [`docs/img/`](docs/img/):
+### Dashboard Screenshots
+Power BI Desktop captures belong at these exact paths inside [`docs/img/`](docs/img/) after the `.pbix` build:
 
 | Page | Placeholder Path | Planned Visuals |
 | :--- | :--- | :--- |
@@ -148,7 +152,19 @@ Once you complete the `.pbix` build via `powerbi/dashboard_build_guide.md`, save
 | **Page 2: Performance** | `docs/img/page2_performance.png` | Subject averages bar (`40` pass line), Grade distribution (`O–F`), Toppers table, `Class > Section > Student` drill-down |
 | **Page 3: Attendance** | `docs/img/page3_attendance.png` | Low-attendance list (`< 75%`), Attendance vs Marks scatter plot (`75%` & `40` quadrant lines) |
 
-*(Placeholder note stored in [`docs/img/README.md`](docs/img/README.md).)*
+The browser preview is explicitly labeled as such; it does not satisfy the Power BI screenshot deliverable. See [`docs/img/README.md`](docs/img/README.md) for capture status.
+
+### CSV-Based Preview Images and Video
+
+These preview renderings show the planned three-page layout and are labeled “Not Power BI.” The silent video holds each page for four seconds.
+
+| Page | Preview image |
+| :--- | :--- |
+| Overview | ![Overview page preview](docs/img/preview_page1_overview.png) |
+| Performance | ![Performance page preview](docs/img/preview_page2_performance.png) |
+| Attendance | ![Attendance page preview](docs/img/preview_page3_attendance.png) |
+
+[Open the silent preview walkthrough](demo/preview_walkthrough.mp4). It is a static reel, not a screen recording.
 
 ---
 
@@ -163,5 +179,5 @@ Running `python python/validate_grades.py` against [`data/raw/handcheck_20.csv`]
 
 - **Synthetic Data (`seed = 42`):** Marks and attendance for non-curated students were generated independently (`r = 0.0433` Pearson correlation), unlike real cohorts where attendance often correlates more strongly with marks.
 - **Oracle SQL Scripts (`NOT EXECUTED`):** `/sql/01_ddl.sql` through `/sql/06_validation.sql` were written for Oracle 12c+/19c+ syntax but **not executed** locally because no Oracle client/server is installed in this environment.
-- **Power BI `.pbix` Not Generated Directly:** Power BI Desktop was not executed locally; instead, `/powerbi/data/*.csv`, DAX measures, connection notes, and a 45-minute build guide are provided.
+- **Power BI `.pbix` Pending:** The exported CSVs, DAX measures, connection notes, build guide, HTML browser preview, and static preview assets are present. Power BI Desktop was installed during this session, but desktop control was denied, so no `.pbix` or Power BI Desktop captures were produced.
 - **Unresolved Out-of-Range Marks:** `6` invalid entries (`3` negative, `3` above max) remain `NULL` (`INVALID_MARK`) until corrected raw values are provided and the pipeline is re-run.

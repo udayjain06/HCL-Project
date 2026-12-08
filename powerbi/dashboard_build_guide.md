@@ -6,22 +6,29 @@ Follow these click-by-click instructions in **Power BI Desktop** to build the 3-
 
 ## Step 0: Preparation & Data Model (~10 mins)
 
-1. Run `python powerbi/export_for_powerbi.py` so `/powerbi/data/` contains all 7 CSVs.
-2. Open **Power BI Desktop -> Get Data -> Text/CSV** and load all files from `/powerbi/data/`:
-   - `dim_class.csv`, `dim_subject.csv`
+1. Run `python powerbi/export_for_powerbi.py` so `/powerbi/data/` contains all 9 CSVs.
+2. Open **Power BI Desktop -> Get Data -> Text/CSV** and load all 9 files from `/powerbi/data/`:
+   - `dim_class.csv`, `dim_subject.csv`, `dim_attendance_flag.csv`, `dim_grade.csv`
    - `vw_student_result.csv`, `vw_subject_marks_detail.csv`
    - `vw_class_summary.csv`, `vw_low_attendance.csv`, `vw_toppers.csv`
 3. In **Transform Data (Power Query)**:
-   - Verify **Use First Row as Headers** is applied on all 7 queries.
+   - Verify **Use First Row as Headers** is applied on all 9 queries.
    - Verify `vw_subject_marks_detail[marks_obtained]` is **Decimal Number** and blank cells show as `null` (not `0`).
    - Click **Close & Apply**.
 4. In **Model View**, verify/create these relationships (all **Single** cross-filter direction):
    - `dim_class[class_code]` (`1`) -> `vw_student_result[class_code]` (`*`)
    - `dim_class[class_code]` (`1`) -> `vw_subject_marks_detail[class_code]` (`*`)
-   - `dim_subject[subject_code]` (`1`) -> `vw_subject_marks_detail[subject_code]` (`*`)
-   - `vw_student_result[student_id]` (`1`) -> `vw_subject_marks_detail[student_id]` (`*`)
+   - `dim_class[class_code]` (`1`) -> `vw_class_summary[class_code]` (`1`), `vw_low_attendance[class_code]` (`*`), and `vw_toppers[class_code]` (`*`)
+   - `dim_subject[subject_code]` (`1`) -> `vw_subject_marks_detail[subject_code]` (`*`) and `vw_toppers[subject_code]` (`*`)
+   - `dim_attendance_flag[low_attendance_flag]` (`1`) -> `vw_student_result[low_attendance_flag]` (`*`), `vw_subject_marks_detail[low_attendance_flag]` (`*`), `vw_low_attendance[low_attendance_flag]` (`*`), and `vw_toppers[low_attendance_flag]` (`*`)
+   - `dim_grade[grade]` (`1`) -> `vw_student_result[overall_grade]` (`*`), `vw_subject_marks_detail[grade]` (`*`), `vw_low_attendance[overall_grade]` (`*`), and `vw_toppers[grade]` (`*`)
+   - Keep the reporting views disconnected from one another; use the shared dimensions for filtering to avoid ambiguous filter paths.
 5. Create `_Measures` table (**Home -> Enter Data -> Name: `_Measures` -> Load**) and add all DAX measures from [`dax_measures.md`](./dax_measures.md). Delete default `Column1`.
-6. In **Data View**, create a custom sort column for grades (or sort `grade` by `grade_point` descending so grades display `O, A+, A, B, C, D, F`).
+6. In **Data View**, create a calculated column in `vw_student_result` so students with the same name remain distinct:
+   ```dax
+   Student Display Label = vw_student_result[student_id] & " - " & vw_student_result[full_name]
+   ```
+7. In **Data View**, select `dim_grade[grade]` and choose **Sort by column -> `dim_grade[grade_point]`** so grades display `O, A+, A, B, C, D, F`.
 
 ---
 
@@ -33,8 +40,8 @@ Place a compact slicer strip at the top of each page (`View -> Sync Slicers` to 
 | :--- | :--- | :--- | :--- |
 | **Class** | `dim_class[class_code]` | Tile (or Dropdown) | Filters both student & subject views |
 | **Subject** | `dim_subject[subject_name]` | Dropdown | Filters subject marks, averages & toppers |
-| **Grade** | `vw_student_result[overall_grade]` *(Pages 1 & 3)* / `vw_subject_marks_detail[grade]` *(Page 2)* | Dropdown | Allows drilling into `F` or `O` performers |
-| **Attendance Flag** | `vw_student_result[low_attendance_flag]` | Tile (`Y` / `N`) | Instant toggle for `< 75%` detained cohort |
+| **Grade** | `dim_grade[grade]` | Dropdown | Filters student results, subject details, at-risk rows, and toppers |
+| **Attendance Flag** | `dim_attendance_flag[low_attendance_flag]` | Tile (`Y` / `N`) | Filters student, subject-detail, low-attendance, and topper views |
 
 ---
 
@@ -78,14 +85,15 @@ Place a compact slicer strip at the top of each page (`View -> Sync Slicers` to 
    - **Formatting:** Data labels **ON** (`0.00`), bar color `#2563EB`, Title: *"Subject-wise Average Marks (Absent Excluded)"*.
 
 2. **Top Right — Grade Distribution (Clustered Column Chart):**
-   - **X-axis:** `vw_subject_marks_detail[grade]` (sorted `O, A+, A, B, C, D, F` via `grade_point` DESC)
+   - **X-axis:** `dim_grade[grade]` (sorted `O, A+, A, B, C, D, F` via `grade_point` DESC)
    - **Y-axis:** `Grade Record Count`
    - **Formatting:** Data labels **ON**, conditional/per-category colors (`O` `#15803D`, `A+` `#16A34A`, `A` `#22C55E`, `B` `#3B82F6`, `C` `#F59E0B`, `D` `#FB923C`, `F` `#DC2626`).
 
 3. **Bottom Left — Drill-Down Performance (`Class > Section > Student`) (Matrix or Clustered Bar Chart):**
-   - In the **Data Pane**, right-click `dim_class[class_code]` -> **Create hierarchy** -> name `Class_Hierarchy` -> drag `dim_class[section]` and `vw_student_result[full_name]` under it.
+   - In the **Data Pane**, right-click `vw_student_result[class_code]` -> **Create hierarchy** -> name `Class_Hierarchy` -> add `vw_student_result[section]` and `vw_student_result[Student Display Label]` under it. Keep all three hierarchy levels in the same table; Power BI hierarchies cannot combine columns from different tables.
+   - Use the student ID in the leaf label. `full_name` is not unique in this cohort, including same-class duplicates, so a name-only leaf can merge students and corrupt the displayed rank.
    - Add a **Matrix** (or **Clustered Bar Chart**):
-     - **Rows / Y-axis:** `Class_Hierarchy` (`class_code` > `section` > `full_name`)
+     - **Rows / Y-axis:** `Class_Hierarchy` (`class_code` > `section` > `student_id - full_name`)
      - **Values:** `Avg Marks`, `Pass Rate %`, `Class Rank (Dense)`
    - Turn on the **Drill-Down (down-arrow)** icon on the visual header so teachers/HODs can click from `CSE-S3-A` -> `A` -> individual students.
 

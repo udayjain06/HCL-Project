@@ -789,6 +789,7 @@
       const rows = STATE.toppers.filter(t =>
         (f.cls === "ALL" || t.class_code === f.cls) &&
         (f.sub === "ALL" || t.subject_code === f.sub || t.subject_code === "ALL") &&
+        (f.att === "ALL" || t.low_attendance_flag === f.att) &&
         (f.topperScope === "ALL" || t.topper_scope === f.topperScope)
       );
       document.getElementById("topper-table").innerHTML = `<table><thead><tr>
@@ -912,6 +913,12 @@
       STATE.drill = { level: "class", classCode: null, section: null };
       render();
     });
+
+    // Optional deep link for direct page previews, e.g. ?page=performance.
+    const requestedPage = new URLSearchParams(window.location.search).get("page");
+    const initialPage = ["overview", "performance", "attendance"].includes(requestedPage) ? requestedPage : null;
+    const initialTab = initialPage ? document.querySelector(`.tab-btn[data-tab="${initialPage}"]`) : null;
+    if (initialTab) initialTab.click();
 
     loadAll();
   </script>

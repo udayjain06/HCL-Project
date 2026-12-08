@@ -92,6 +92,7 @@ SELECT
     sr.classes_attended,
     sr.classes_held,
     sr.overall_attendance_pct,
+    sr.low_attendance_flag,
     ROUND(75.0 - sr.overall_attendance_pct, 2) AS attendance_shortage_pct,
     sr.avg_valid_marks                         AS diagnostic_avg_marks,
     sr.overall_grade,
@@ -116,6 +117,7 @@ SELECT
     sr.total_valid_marks AS score_value,
     sr.avg_valid_marks   AS percentage_score,
     sr.overall_attendance_pct,
+    sr.low_attendance_flag,
     sr.overall_grade     AS grade,
     sr.class_rank        AS topper_rank
 FROM STUDENT_RESULTS sr
@@ -134,6 +136,7 @@ SELECT
     g.marks_obtained     AS score_value,
     g.percentage_score   AS percentage_score,
     g.overall_attendance_pct,
+    g.low_attendance_flag,
     g.grade,
     g.subject_rank       AS topper_rank
 FROM GRADES g
@@ -141,3 +144,63 @@ JOIN DIM_STUDENT st  ON st.student_key  = g.student_key
 JOIN DIM_CLASS   c   ON c.class_key     = g.class_key
 JOIN DIM_SUBJECT sub ON sub.subject_key = g.subject_key
 WHERE g.subject_rank = 1;
+
+-- -----------------------------------------------------------------------------
+-- 5. VW_SUBJECT_MARKS_DETAIL: Subject-grain detail required by the Power BI model
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW VW_SUBJECT_MARKS_DETAIL AS
+WITH subject_attendance AS (
+    SELECT
+        student_key,
+        subject_key,
+        class_key,
+        SUM(classes_held) AS classes_held,
+        SUM(classes_attended) AS classes_attended,
+        ROUND(SUM(classes_attended) / NULLIF(SUM(classes_held), 0) * 100, 2)
+            AS subject_attendance_pct
+    FROM FACT_ATTENDANCE
+    GROUP BY student_key, subject_key, class_key
+)
+SELECT
+    st.student_id,
+    st.roll_no,
+    st.full_name,
+    st.gender,
+    c.class_code,
+    c.section,
+    sub.subject_code,
+    sub.subject_name,
+    sub.credits,
+    dt.full_date AS exam_date,
+    fm.internal_marks,
+    fm.external_marks,
+    g.marks_obtained,
+    g.max_marks,
+    sub.pass_marks,
+    g.percentage_score,
+    g.is_absent,
+    g.invalid_mark_flag,
+    NVL(sa.classes_held, 0) AS classes_held,
+    NVL(sa.classes_attended, 0) AS classes_attended,
+    sa.subject_attendance_pct,
+    sr.overall_attendance_pct,
+    sr.low_attendance_flag,
+    g.grade,
+    g.grade_point,
+    g.pass_status,
+    g.subject_rank
+FROM GRADES g
+JOIN FACT_MARKS fm
+    ON fm.student_key = g.student_key
+   AND fm.subject_key = g.subject_key
+   AND fm.class_key = g.class_key
+   AND fm.date_key = g.date_key
+JOIN DIM_STUDENT st ON st.student_key = g.student_key
+JOIN DIM_CLASS c ON c.class_key = g.class_key
+JOIN DIM_SUBJECT sub ON sub.subject_key = g.subject_key
+JOIN DIM_DATE dt ON dt.date_key = g.date_key
+JOIN STUDENT_RESULTS sr ON sr.student_key = g.student_key
+LEFT JOIN subject_attendance sa
+    ON sa.student_key = g.student_key
+   AND sa.subject_key = g.subject_key
+   AND sa.class_key = g.class_key;

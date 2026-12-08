@@ -4,6 +4,8 @@
 **Project:** Student Performance and Attendance Dashboard (HR & Education)  
 **Target Duration:** ~3 minutes 45 seconds  
 
+**Current preview assets:** [`preview_walkthrough.mp4`](preview_walkthrough.mp4) is a silent 12-second reel of static page renderings from the Power BI CSV exports. It is not a screen recording and does not show a `.pbix` or an Oracle session. The narration below describes the project state accurately; record a spoken walkthrough after the Power BI and Oracle steps are complete.
+
 ---
 
 ### `[0:00 – 0:30]` 1. Problem & Stakeholders *(Show `README.md` / `docs/problem_statement.md`)*
@@ -31,10 +33,10 @@
 
 ---
 
-### `[2:45 – 3:20]` 6. Power BI Dashboard Design *(Show `powerbi/dax_measures.md` & `powerbi/dashboard_build_guide.md`)*
-> "For reporting, `export_for_powerbi.py` exports view-equivalent CSVs into `/powerbi/data/`, paired with DAX measures and a 45-minute build guide. Page 1 **Overview** highlights KPI cards, an 80%-target pass-rate gauge, and class comparisons. Page 2 **Performance** shows subject averages, grade distributions, tie-aware toppers using `CONCATENATEX` and `RANKX(..., DENSE)`, and a `Class > Section > Student` drill-down. Page 3 **Attendance** surfaces the `14` at-risk students and an Attendance-vs-Marks scatter quadrant chart."
+### `[2:45 – 3:20]` 6. Dashboard Preview *(Show `demo/dashboard.html`, the `preview_*.png` images, and `powerbi/dashboard_build_guide.md`)*
+> "For reporting, `export_for_powerbi.py` exports view-equivalent CSVs into `/powerbi/data/`, paired with DAX measures and a build guide. The repository also contains a browser preview and static page renderings to make the design reviewable. The planned Power BI pages cover KPI cards and class comparisons, subject averages and unique-ID topper tables, and an attendance risk list with an Attendance-vs-Marks scatter plot. These previews are not a `.pbix` file or Power BI Desktop captures; the native dashboard remains to be built."
 
 ---
 
 ### `[3:20 – 3:45]` 7. Key Insights & Conclusion *(Show `reports/insights_summary.md` & `python python/insights.py`)*
-> "Finally, `insights.py` computes our cohort findings directly from the cleaned data: overall pass rate is `63.33%` (`95/150`), `CS304` Python Programming is our weakest subject at `58.25` average, `10` of the `14` detained students actually passed all `5` exams academically, and treating `12` absent marks as `NULL` prevents a `0.97`-mark cohort distortion. Everything is reproducible, verified, and versioned on GitHub. Thank you!"
+> "Finally, `insights.py` computes our cohort findings directly from the cleaned data: overall pass rate is `63.33%` (`95/150`), `CS304` Python Programming is our weakest subject at `58.25` average, `10` of the `14` low-attendance students passed all `5` exams academically, and treating `12` absent marks as `NULL` prevents a `0.97`-mark cohort distortion. The Python mirror matches all `20` manual hand-check records. Oracle execution and the native Power BI build are still pending. Thank you!"

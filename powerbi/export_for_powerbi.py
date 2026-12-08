@@ -54,6 +54,13 @@ def export_powerbi_datasets(
         .reset_index(drop=True)
     )
     dim_subject = subjects.sort_values("subject_code").reset_index(drop=True)
+    dim_attendance_flag = pd.DataFrame({"low_attendance_flag": ["N", "Y"]})
+    dim_grade = pd.DataFrame(
+        {
+            "grade": ["O", "A+", "A", "B", "C", "D", "F"],
+            "grade_point": [10, 9, 8, 7, 6, 5, 0],
+        }
+    )
 
     # -------------------------------------------------------------------------
     # 2. VW_STUDENT_RESULT Equivalent (150 rows: student-level consolidated view)
@@ -151,6 +158,7 @@ def export_powerbi_datasets(
         [
             "class_code", "department", "semester", "section",
             "student_id", "roll_no", "full_name", "email",
+            "low_attendance_flag",
             "classes_attended", "classes_held", "overall_attendance_pct",
             "attendance_shortage_pct", "diagnostic_avg_marks",
             "overall_grade", "overall_pass_status",
@@ -175,7 +183,7 @@ def export_powerbi_datasets(
         [
             "topper_scope", "class_code", "subject_code", "subject_name",
             "student_id", "roll_no", "full_name", "score_value", "percentage_score",
-            "overall_attendance_pct", "grade", "topper_rank",
+            "overall_attendance_pct", "low_attendance_flag", "grade", "topper_rank",
         ]
     ]
 
@@ -208,7 +216,7 @@ def export_powerbi_datasets(
         [
             "topper_scope", "class_code", "subject_code", "subject_name",
             "student_id", "roll_no", "full_name", "score_value", "percentage_score",
-            "overall_attendance_pct", "grade", "topper_rank",
+            "overall_attendance_pct", "low_attendance_flag", "grade", "topper_rank",
         ]
     ]
 
@@ -240,6 +248,8 @@ def export_powerbi_datasets(
     exports = {
         "dim_class.csv": dim_class,
         "dim_subject.csv": dim_subject,
+        "dim_attendance_flag.csv": dim_attendance_flag,
+        "dim_grade.csv": dim_grade,
         "vw_student_result.csv": vw_student_result,
         "vw_class_summary.csv": vw_class_summary,
         "vw_low_attendance.csv": vw_low_attendance,

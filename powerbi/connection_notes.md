@@ -13,7 +13,7 @@ Power BI Desktop can connect to this project in two ways:
    python powerbi/export_for_powerbi.py
    ```
    This generates the view-equivalent CSVs in `/powerbi/data/`:
-   - `dim_class.csv`, `dim_subject.csv`
+   - `dim_class.csv`, `dim_subject.csv`, `dim_attendance_flag.csv`, `dim_grade.csv`
    - `vw_student_result.csv`, `vw_class_summary.csv`, `vw_low_attendance.csv`, `vw_toppers.csv`, `vw_subject_marks_detail.csv`
 2. In **Power BI Desktop**:
    - Click **Home -> Get Data -> Text/CSV**.
@@ -43,12 +43,14 @@ If you execute `/sql/01_ddl.sql` through `/sql/06_validation.sql` on an Oracle i
    - **Import** *(Recommended)*: Fast in-memory VertiPaq visuals; supports full DAX (`RANKX`, `CONCATENATEX`).
    - **DirectQuery**: Live queries against Oracle; some DAX functions are restricted.
 4. Enter your Oracle schema username and password (**Database** authentication tab).
-5. In the **Navigator**, select the four reporting views created by `/sql/05_views.sql` plus `GRADES` / dimensions:
+5. In the **Navigator**, select the five reporting views created by `/sql/05_views.sql` plus dimensions:
    - `VW_STUDENT_RESULT`
    - `VW_CLASS_SUMMARY`
    - `VW_LOW_ATTENDANCE`
    - `VW_TOPPERS`
-   - Optionally `DIM_CLASS`, `DIM_SUBJECT`, `GRADES`, and `FACT_ATTENDANCE` for subject-level drill-downs.
+   - `VW_SUBJECT_MARKS_DETAIL`
+   - `DIM_CLASS` and `DIM_SUBJECT` for slicers.
+   - Also load `dim_attendance_flag.csv` and `dim_grade.csv` from the repository as small local dimensions; these are not Oracle views. The detail view includes the subject-grain measures and attendance needed by the dashboard.
 
 ### Method 2: ODBC Connector (Alternative)
 1. Open **ODBC Data Sources (64-bit)** in Windows and add a **System DSN** using **Oracle in OraClient19Home1** (or Instant Client ODBC driver).
@@ -57,4 +59,4 @@ If you execute `/sql/01_ddl.sql` through `/sql/06_validation.sql` on an Oracle i
 
 ### Common Oracle Connection Troubleshooting
 - **`Oracle client not found / ORA-12154`:** Verify 64-bit ODAC is installed (not 32-bit) and use Easy Connect (`host:1521/service_name`) to bypass `tnsnames.ora` path issues.
-- **Permission error on views:** Ensure the Power BI database user has `SELECT` privilege on `VW_STUDENT_RESULT`, `VW_CLASS_SUMMARY`, `VW_LOW_ATTENDANCE`, `VW_TOPPERS`, and base tables.
+- **Permission error on views:** Ensure the Power BI database user has `SELECT` privilege on all five views: `VW_STUDENT_RESULT`, `VW_CLASS_SUMMARY`, `VW_LOW_ATTENDANCE`, `VW_TOPPERS`, and `VW_SUBJECT_MARKS_DETAIL`.

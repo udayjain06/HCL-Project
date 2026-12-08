@@ -85,7 +85,7 @@ CALCULATE (
 ---
 
 ### Topper Name (Tie-Aware)
-Returns all eligible passing students tied for the highest `total_valid_marks` within the active filter context (e.g., `"Aarav Sharma, Diya Patel"` in `CSE-S3-A`):
+Returns all eligible passing students tied for the highest `total_valid_marks` within the active filter context. IDs are included because `full_name` is not unique in this dataset (for example, `STU051` and `STU073` share a name in the same class):
 
 ```dax
 Topper Name =
@@ -96,7 +96,7 @@ VAR MaxScore =
     )
 VAR TopperNames =
     CALCULATETABLE (
-        VALUES ( vw_student_result[full_name] ),
+        VALUES ( vw_student_result[student_id] ),
         vw_student_result[overall_pass_status] = "PASS",
         vw_student_result[total_valid_marks] = MaxScore
     )
@@ -106,9 +106,11 @@ RETURN
         "No Eligible Topper",
         CONCATENATEX (
             TopperNames,
-            vw_student_result[full_name],
+            vw_student_result[student_id]
+                & " - "
+                & CALCULATE ( SELECTEDVALUE ( vw_student_result[full_name] ) ),
             ", ",
-            vw_student_result[full_name],
+            vw_student_result[student_id],
             ASC
         )
     )
