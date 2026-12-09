@@ -2,7 +2,7 @@
 
 - **Author:** Uday Jain (GitHub: [`udayjain06`](https://github.com/udayjain06))
 - **Domain:** HR & Education
-- **Repository:** `https://github.com/udayjain06/HCL-Project06`
+- **Repository:** [`udayjain06/HCL-Project`](https://github.com/udayjain06/HCL-Project)
 
 ---
 
@@ -64,7 +64,8 @@ HCL-Project06/
 ├── reports/
 │   ├── data_quality_report.md              # DQ issues found, counts, treatments, residual risks
 │   ├── dq_log.csv                          # Row-level audit log of 9 issue types (42 instances)
-│   └── insights_summary.md                 # 8 verified cohort insights with exact script commands
+│   ├── insights_summary.md                 # 8 verified cohort insights with exact script commands
+│   └── project_audit.md                     # Current deliverable status and verification evidence
 ├── sql/
 │   ├── 01_ddl.sql                          # Executed in FreeSQL; final index creation observed
 │   ├── 02_load.sql                         # Final COMMIT observed; current ampersand-safe edit needs rerun
@@ -73,6 +74,8 @@ HCL-Project06/
 │   ├── 05_views.sql                        # Not yet run in the Oracle worksheet
 │   ├── 06_validation.sql                   # Oracle MATCH/MISMATCH result still pending
 │   └── oracle_execution_log.md             # Observed FreeSQL output and validation limits
+├── tests/
+│   └── test_grading.py                      # Unit tests for thresholds, absence, detention, ties, duplicate names
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -100,7 +103,12 @@ python powerbi/export_for_powerbi.py
 
 # 5. Reproduce all numbers in /reports/data_quality_report.md and /reports/insights_summary.md
 python python/insights.py
+
+# 6. Run grading edge-case unit tests
+python -m pytest -q
 ```
+
+The unit tests cover every grade threshold, the exact `75%` attendance boundary, absence versus invalid marks, detention below the threshold, dense ties, and duplicate names with distinct student IDs. The current local run passed all 8 tests.
 
 ### Step 2: Oracle SQL + PL/SQL *(partially executed in Oracle FreeSQL)*
 On 2026-12-08, `01_ddl.sql` reached its final index creation and `02_load.sql` reached its final `COMMIT` in Oracle FreeSQL 26ai. The loader was then revised to avoid FreeSQL ampersand-substitution prompts and needs a clean rerun. The procedure run was attempted but its result was not confirmed; `04_queries.sql` through `06_validation.sql` remain pending. See [`sql/oracle_execution_log.md`](sql/oracle_execution_log.md) for the observed output. Run the numbered scripts in order using the Oracle worksheet, SQL*Plus, SQLcl, or Oracle SQL Developer:
@@ -182,3 +190,5 @@ Running `python python/validate_grades.py` against [`data/raw/handcheck_20.csv`]
 - **Oracle SQL Scripts (partially executed remotely):** `01_ddl.sql` and `02_load.sql` reached their final statements in Oracle FreeSQL 26ai. The current ampersand-safe loader source still needs a rerun; the procedure outcome is unconfirmed; queries, views, and Oracle handcheck validation remain pending. No local Oracle client/server is installed. See [`sql/oracle_execution_log.md`](sql/oracle_execution_log.md).
 - **Power BI `.pbix` Pending:** The exported CSVs, DAX measures, connection notes, build guide, HTML browser preview, and static preview assets are present. Power BI Desktop was installed during this session, but desktop control was denied, so no `.pbix` or Power BI Desktop captures were produced.
 - **Unresolved Out-of-Range Marks:** `6` invalid entries (`3` negative, `3` above max) remain `NULL` (`INVALID_MARK`) until corrected raw values are provided and the pipeline is re-run.
+
+For the latest deliverable-by-deliverable status and verification evidence, see [`reports/project_audit.md`](reports/project_audit.md).

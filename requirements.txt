@@ -7,3 +7,6 @@ numpy==2.4.6
 nbformat==5.11.1
 jupyter_client==8.9.1
 ipykernel==7.3.0
+
+# Unit tests (/tests)
+pytest==9.2.0
