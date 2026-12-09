@@ -1,9 +1,9 @@
-# Dashboard Screenshot Capture Status
+# Power BI Dashboard Screenshots
 
-The three required Power BI Desktop screenshots are pending until `powerbi/student_performance_dashboard.pbix` is built. Save the actual Power BI captures here after following [`/powerbi/dashboard_build_guide.md`](../../powerbi/dashboard_build_guide.md):
+The following files are genuine captures exported from the completed Power BI Desktop report at powerbi/student_performance_dashboard.pbix:
 
-1. `page1_overview.png` — Page 1 (Overview: KPI cards, Pass Rate gauge, Class comparison chart)
-2. `page2_performance.png` — Page 2 (Performance: Subject averages, Grade distribution, Topper table, `Class > Section > Student` drill-down)
-3. `page3_attendance.png` — Page 3 (Attendance: Low-attendance list, Attendance vs Marks scatter plot)
+1. page1_overview.png — Class Overview, including cohort KPIs and class toppers.
+2. page2_performance.png — Student Performance, including subject marks, grade distribution, and rank list.
+3. page3_attendance.png — Attendance Analysis, including the low-attendance and absent lists plus attendance-versus-marks scatter plot.
 
-The `preview_*.png` files are static renderings made from the exported CSV data. They are provided to preview the planned layout and must not be presented as screenshots from Power BI Desktop or the interactive HTML page.
+The separate preview_page*.png files are static CSV-based layout previews. They are not Power BI captures and are retained as preview assets.

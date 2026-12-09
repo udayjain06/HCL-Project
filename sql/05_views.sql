@@ -1,7 +1,9 @@
 -- =============================================================================
 -- File: 05_views.sql
 -- Purpose: Power BI semantic reporting views over star schema and grade outputs.
--- Execution Status: NOT RUN IN ORACLE FREESQL (2026-12-08 session).
+-- Execution Status: Seven corresponding live views verified VALID in Oracle FreeSQL 26ai (2026-12-09).
+-- VW_ABSENT_STUDENTS and VW_SUBJECT_PERFORMANCE were added to this source after
+-- verification; the updated file has not been re-run as a whole.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -204,3 +206,42 @@ LEFT JOIN subject_attendance sa
     ON sa.student_key = g.student_key
    AND sa.subject_key = g.subject_key
    AND sa.class_key = g.class_key;
+
+-- -----------------------------------------------------------------------------
+-- 6. VW_ABSENT_STUDENTS: Exam records explicitly flagged absent; marks stay NULL
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW VW_ABSENT_STUDENTS AS
+SELECT
+    st.student_id,
+    st.full_name,
+    c.class_code,
+    sub.subject_code,
+    g.marks_obtained,
+    g.is_absent,
+    g.grade,
+    g.pass_status
+FROM GRADES g
+JOIN DIM_STUDENT st  ON st.student_key = g.student_key
+JOIN DIM_CLASS c     ON c.class_key = g.class_key
+JOIN DIM_SUBJECT sub ON sub.subject_key = g.subject_key
+WHERE g.is_absent = 'Y';
+
+-- -----------------------------------------------------------------------------
+-- 7. VW_SUBJECT_PERFORMANCE: Subject-level scored, absent, invalid and pass KPIs
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE VIEW VW_SUBJECT_PERFORMANCE AS
+SELECT
+    sub.subject_code,
+    COUNT(*) AS enrolled_records,
+    COUNT(g.marks_obtained) AS valid_scored_records,
+    COUNT(CASE WHEN g.is_absent = 'Y' THEN 1 END) AS absent_count,
+    COUNT(CASE WHEN g.invalid_mark_flag = 'Y' THEN 1 END) AS invalid_mark_count,
+    ROUND(AVG(g.marks_obtained), 2) AS avg_marks,
+    ROUND(
+        COUNT(CASE WHEN g.pass_status = 'PASS' THEN 1 END)
+            / NULLIF(COUNT(*), 0) * 100,
+        2
+    ) AS subject_pass_rate_pct
+FROM GRADES g
+JOIN DIM_SUBJECT sub ON sub.subject_key = g.subject_key
+GROUP BY sub.subject_code;

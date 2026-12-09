@@ -1,7 +1,7 @@
 -- =============================================================================
 -- File: 04_queries.sql
 -- Purpose: Analytical queries covering core KPIs from /docs/kpi_definitions.md.
--- Execution Status: NOT RUN IN ORACLE FREESQL (2026-12-08 session).
+-- Execution Status: Equivalent analytical statements ran in Oracle FreeSQL (2026-12-09); this file was not run verbatim.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------

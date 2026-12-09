@@ -2,7 +2,7 @@
 -- File: 03_grade_procedure.sql
 -- Purpose: PL/SQL procedure CALCULATE_GRADES implementing /docs/grading_rules.md
 --          and /docs/kpi_definitions.md.
--- Execution Status: RUN ATTEMPTED ON ORACLE FREESQL; compile/run result not confirmed.
+-- Execution Status: Object verified VALID and successfully invoked in Oracle FreeSQL 26ai (2026-12-09; 750 rows processed).
 -- =============================================================================
 -- TRANSACTION AND COMMIT STRATEGY:
 --   1. Validate input thresholds before modifying data.
